@@ -15,6 +15,7 @@ Tauri 2 · Rust · React + TypeScript (Vite) · SQLite via rusqlite. The shell i
 
 - Run in dev: `npm run tauri dev`. `LOFI_FAST=1` makes minutes run as seconds.
 - Rust tests: `cargo test` in `src-tauri/`.
+- Frontend format and lint: `npm run format` (writes), `npm run lint`. Biome skips `src/assets/` (generated).
 - Regenerate art: `node design/spook/build.mjs`, `node design/cafe/build.mjs`, `node design/shop/build.mjs`.
 - Dev DB helpers: `npm run db:clear-sessions`, `npm run db:grant-beans` (dev DB only).
 - Install the real app: `npm run release:install`. **User only.** It replaces the app in /Applications and touches the release DB.
