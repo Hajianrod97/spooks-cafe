@@ -15,6 +15,7 @@ pub(super) const POLL: Duration = Duration::from_secs(3);
 /// The link we last started, so Play resumes it instead of restarting it from the top.
 static STARTED: Mutex<Option<String>> = Mutex::new(None);
 
+#[derive(Debug, PartialEq)]
 pub(super) struct Status {
     pub playing: bool,
     /// `None` while Spotify isn't running.
@@ -76,6 +77,12 @@ pub(super) fn status() -> Option<Status> {
            end tell"#,
     )
     .ok()?;
+    parse_status(&out)
+}
+
+/// Reads the script's output: player state, volume and track, one per line. Pure, so it can be
+/// tested without Spotify.
+fn parse_status(out: &str) -> Option<Status> {
     let mut lines = out.lines();
     let playing = lines.next()? == "playing";
     let volume = lines.next()?.trim().parse().ok();
@@ -145,6 +152,28 @@ fn osascript(script: &str) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parses_player_state_volume_and_track() {
+        let status = |playing, volume| Status { playing, volume: Some(volume), track: Some("Song — Artist".into()) };
+        assert_eq!(parse_status("playing\n42\nSong — Artist"), Some(status(true, 42)));
+        assert_eq!(parse_status("paused\n7\nSong — Artist"), Some(status(false, 7)));
+    }
+
+    #[test]
+    fn no_track_loaded_leaves_the_track_empty() {
+        let track = |out: &str| parse_status(out).unwrap().track;
+        assert_eq!(track("paused\n50\n"), None, "empty third line");
+        assert_eq!(track("paused\n50"), None, "no third line");
+    }
+
+    #[test]
+    fn unreadable_output_is_no_status() {
+        assert_eq!(parse_status(""), None);
+        assert_eq!(parse_status("playing"), None, "volume line missing");
+        // A volume we can't read doesn't discard the rest: the watcher keeps its own.
+        assert_eq!(parse_status("playing\nabc\nx").unwrap().volume, None);
+    }
 
     #[test]
     fn normalizes_spotify_links() {
