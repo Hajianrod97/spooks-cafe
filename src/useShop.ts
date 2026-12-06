@@ -26,6 +26,7 @@ export function useShop() {
     if (visible) invoke<Shop>("get_shop").then(setShop);
   }, [visible]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-armed after every change to shop, as the comment above says
   useEffect(() => {
     const midnight = new Date();
     midnight.setHours(24, 0, 1, 0);

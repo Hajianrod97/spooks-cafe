@@ -96,6 +96,7 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
       <div className="music-settings">
         <div className="segmented" role="radiogroup" aria-label="Music service">
           {SERVICES.map(([service, label]) => (
+            // biome-ignore lint/a11y/useSemanticElements: a segmented control drawn as buttons; native radios would need their look rebuilt
             <button
               type="button"
               key={service}
@@ -235,6 +236,7 @@ function LinkForm({ initial, placeholder, onSubmit, onDone }: LinkFormProps) {
         onSubmit(value).then((ok) => ok && onDone());
       }}
     >
+      {/* biome-ignore lint/a11y/noAutofocus: the field appears when the user asks to enter a link, so focusing it is the point */}
       <input autoFocus placeholder={placeholder} value={value} onChange={(e) => setValue(e.target.value)} />
       <button type="submit">Use</button>
       <button type="button" onClick={onDone}>

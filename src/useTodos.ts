@@ -35,6 +35,7 @@ export function useTodos() {
 
   // Dailies reset and ticked one-time to-dos drop off at midnight; refetch then in case the
   // window is open across it. Re-armed after every change, since `todos` changes with each.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-armed after every change to todos, as the comment above says
   useEffect(() => {
     const midnight = new Date();
     midnight.setHours(24, 0, 1, 0);

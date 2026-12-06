@@ -34,6 +34,8 @@ export function ShopDialog({ shop: { shop, buy }, onClose }: Props) {
   const [error, setError] = useState("");
 
   if (!shop) return null;
+  // Read after the guard: TypeScript doesn't carry the narrowing of `shop` into buyButton below.
+  const { balance } = shop;
   const owns = (id: string) => shop.owned.includes(id);
 
   function onBuy(item: Item) {
@@ -72,14 +74,14 @@ export function ShopDialog({ shop: { shop, buy }, onClose }: Props) {
   }
 
   function buyButton(item: Item) {
-    const short = shop!.balance < item.price;
+    const short = balance < item.price;
     const asking = confirming === item.id;
     return (
       <button
         type="button"
         className={asking ? "shop-buy asking" : "shop-buy"}
         disabled={short}
-        title={short ? `${item.price - shop!.balance} more beans to go` : undefined}
+        title={short ? `${item.price - balance} more beans to go` : undefined}
         onClick={() => onBuy(item)}
       >
         {asking ? "Confirm" : "Buy"} <BeanIcon size={16} /> {item.price}

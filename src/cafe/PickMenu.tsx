@@ -67,6 +67,7 @@ export function PickMenu({ label, items, style, onClose }: Props) {
   return (
     <div ref={ref} className="pick-menu" role="menu" aria-label={label} style={style} onKeyDown={onKeyDown}>
       {items.map((item) => (
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked is undefined, so it isn't rendered, on plain menu items
         <button
           key={item.key}
           type="button"

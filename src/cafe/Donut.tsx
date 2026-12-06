@@ -46,6 +46,7 @@ export function Donut({ slices }: { slices: Slice[] }) {
   const summary = slices.map((s) => `${s.label} ${hours(s.minutes)} h`).join(", ");
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: hover only dims the other slices; every value is also in the chart's aria-label
     <div className="donut-row" onMouseLeave={() => setActive(null)}>
       <svg
         width={SIZE}
@@ -66,6 +67,7 @@ export function Donut({ slices }: { slices: Slice[] }) {
           />
         ) : (
           arcs.map((a) => (
+            // biome-ignore lint/a11y/noStaticElementInteractions: hover only dims the other slices; every value is also in the chart's aria-label
             <path
               key={a.key}
               // A sliver thinner than the gap keeps a hairline instead of turning inside out.

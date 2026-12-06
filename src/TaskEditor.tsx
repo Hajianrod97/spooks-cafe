@@ -101,6 +101,7 @@ export function TaskEditor({ task, canArchive, onClose, onSaved }: Props) {
 
         <div className="palette" role="radiogroup" aria-label="Color">
           {PALETTE.map((c) => (
+            // biome-ignore lint/a11y/useSemanticElements: colour swatches drawn as buttons; native radios would need their look rebuilt
             <button
               key={c}
               type="button"

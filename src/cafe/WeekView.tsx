@@ -113,6 +113,7 @@ export function WeekView({ report, isThisWeek, onSessions }: Props) {
                     <span className="visually-hidden">Daily</span>
                   </th>
                   {DAYS.map((d, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the weekday letters repeat (T, S) and the week never reorders
                     <th key={i} scope="col" aria-label={DAY_NAMES[i]}>
                       {d}
                     </th>
@@ -124,6 +125,7 @@ export function WeekView({ report, isThisWeek, onSessions }: Props) {
                   <tr key={d.id}>
                     <th scope="row">{d.text}</th>
                     {d.days.map((ticked, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: the index is the weekday
                       <td key={i}>
                         <span className={ticked ? "habit done" : i > today ? "habit future" : "habit"}>
                           <span className="visually-hidden">{ticked ? "done" : i > today ? "not yet" : "missed"}</span>

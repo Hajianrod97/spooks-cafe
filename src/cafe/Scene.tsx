@@ -167,6 +167,7 @@ export function Scene({
       );
     const decorations = (layer: Slot["layer"]) =>
       SLOTS.filter((s) => s.scene === art.name && s.layer === layer && shop?.placements[s.id]).map((s) => (
+        // biome-ignore lint/style/noNonNullAssertion: the filter above keeps only slots that have a placement
         <Decoration key={s.id} slot={s} itemId={shop!.placements[s.id]} time={time} />
       ));
     return (
@@ -176,6 +177,7 @@ export function Scene({
           {time === "night" && (
             <div className="rain" style={{ left: win.x, top: win.y, width: win.w, height: win.h }}>
               {Array.from({ length: Math.round(win.w / 14) }, (_, d) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the drops are a fixed run that never reorders, so the index is their identity
                 <i key={d} style={{ left: 8 + d * 14, animationDelay: `${(d * 0.37) % 0.9}s` }} />
               ))}
             </div>

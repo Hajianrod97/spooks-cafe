@@ -58,6 +58,7 @@ function TaskTrends({ tasks }: { tasks: TaskTrend[] }) {
       <h4>Last 8 weeks</h4>
       <ul
         className="trends"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: this list is the keyboard stop; onKeyDown moves the picked week
         tabIndex={0}
         aria-label="Hours per week for each task. Arrow keys pick a week; up and down change the task."
         onMouseLeave={() => setPicked(null)}
@@ -88,6 +89,8 @@ function TaskTrends({ tasks }: { tasks: TaskTrend[] }) {
                   // Rounded at the top, square on the baseline.
                   const r = Math.min(4, h);
                   return (
+                    // biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the keyboard picks weeks through the focusable list
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the index is the week's fixed position
                     <g key={i} onMouseEnter={() => setPicked({ task: ti, week: i })}>
                       {/* The whole slot is the hover target, not just the (maybe tiny) bar. */}
                       <rect

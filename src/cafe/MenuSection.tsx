@@ -52,6 +52,7 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
                   {hours(minutes)}
                   {target > 0 && ` / ${hours(target)}`} h
                 </span>
+                {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-label on a plain span may be ignored by screen readers; tracked in DEFECTS.md */}
                 <span className="count" aria-label={`${blocks} focus blocks`}>
                   {blocks}
                   <SpookFace />

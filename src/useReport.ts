@@ -12,6 +12,7 @@ export function useReport<T>(command: string, args: Record<string, unknown>, pha
   // Compared by value: callers pass a fresh object every render.
   const key = JSON.stringify(args);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: phase and todos only trigger a refetch; the report isn't read from them
   useEffect(() => {
     // Replies can arrive out of order (e.g. stepping through weeks quickly); only the latest counts.
     let current = true;

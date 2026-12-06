@@ -21,7 +21,7 @@ export function useMusic() {
       listen<string>("music-error", (e) => setError(e.payload)),
     ];
     return () => {
-      unlisteners.forEach((p) => p.then((stop) => stop()));
+      for (const p of unlisteners) p.then((stop) => stop());
     };
   }, []);
 

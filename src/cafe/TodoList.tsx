@@ -47,6 +47,7 @@ export function TodoList({ tasks, todos: { todos, error, add, setDone, remove },
                 >
                   Stop
                 </button>
+                {/* biome-ignore lint/a11y/noAutofocus: the confirm row appears on a click; focus goes to the safe choice, Keep */}
                 <button type="button" className="chalk-small" autoFocus onClick={() => setConfirming(null)}>
                   Keep
                 </button>
