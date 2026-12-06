@@ -1,0 +1,22 @@
+# Checks the builder runs itself: `builder await` before each step can be reported (only the
+# checks whose paths the step touched), and `builder review` runs all of them on the branch.
+# One per line:
+#   name: command                    always runs
+#   name (path/, path/): command     runs only when files under those paths changed
+#   on-edit (.ext, .ext): command {file}   formats a file each time Claude edits one
+# Commands run from the repo root. This file is yours: Claude can't edit it, so a check
+# can't be weakened to pass. Ask it to propose a change instead.
+
+format (src/, vite.config.ts): npx biome format
+lint (src/, vite.config.ts): npm run lint
+types (src/, vite.config.ts, tsconfig.json): npx tsc --noEmit
+test (src/): npm test
+rust-lint (src-tauri/): cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+rust-test (src-tauri/): cargo test --manifest-path src-tauri/Cargo.toml
+
+on-edit (.ts, .tsx, .css): npx biome format --write {file}
+
+# Off until the Rust code has been formatted once (a [mechanical] chore). Turning these on
+# now would fail or reformat every Rust file a step touches:
+# rust-format (src-tauri/): cargo fmt --manifest-path src-tauri/Cargo.toml --check
+# on-edit (.rs): rustfmt --edition 2021 {file}

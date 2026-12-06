@@ -16,7 +16,8 @@
       "Edit(~/.claude/settings.local.json)",
       "Edit(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
       "Edit(~/harness/**)",
-      "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)"
+      "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
+      "Edit(.claude/builder-checks)"
     ]
   },
   "hooks": {
