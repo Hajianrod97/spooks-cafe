@@ -4,7 +4,7 @@ _Adopted into the builder harness on 2026-12-03. `/wrap` keeps this current._
 
 ## Now
 
-v0.6 and v0.7 are fully built. Seven features are waiting for verification in the running app.
+v0.6 and v0.7 are fully built. Seven features are waiting for verification in the running app. The frontend checks chore (Biome and Vitest) is built on `chore/biome-vitest`, waiting for its PR to merge. `npm run lint` and `npm test` now belong in every step's checks.
 
 ## Verification backlog
 
@@ -21,7 +21,7 @@ Check each in `npm run tauri dev`, then mark it `verified` in `ROADMAP.md`:
 ## Next
 
 1. Clear the verification backlog.
-2. Add frontend checks (Biome + vitest) as a small feature of its own.
+2. Merge `chore/biome-vitest`, then check in the app that the 32 buttons given `type="button"` still work (a form submit in Settings, the task editor and the music link), and that the Shop's Buy button and its tooltip still work.
 3. Pick the next Future feature from `ROADMAP.md` and design it in a grilling round.
 
 ## Blockers

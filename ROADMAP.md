@@ -69,6 +69,10 @@ From `SPEC.md` → Future:
 
 **Open decision:** where the all-time total is shown (deferred from 4e to the overall UI design).
 
+## Chores
+
+- Frontend checks: Biome (format and lint) and Vitest (`timeOfDay`, `mochiArt`, hat art coverage): `built`. Branch `chore/biome-vitest`.
+
 ## Practice tickets (user)
 
 From `SPEC.md` → Later: ghost customers, internet radio streams, automatic iCloud backup, session history for past weeks.

@@ -2,25 +2,25 @@
   "model": "opusplan",
   "permissions": {
     "deny": [
+      "Bash(*install-release.sh*)",
+      "Bash(*lofi-focus.db*)",
+      "Bash(gh pr merge *)",
+      "Bash(git commit *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
+      "Bash(npm run release:install*)",
+      "Edit(.builder/**)",
       "Edit(.claude/settings.json)",
       "Edit(.claude/settings.local.json)",
       "Edit(~/.claude/settings.json)",
       "Edit(~/.claude/settings.local.json)",
+      "Edit(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
       "Edit(~/harness/global/**)",
       "Edit(~/harness/lib/**)",
-      "Edit(~/harness/plugins/builder/hooks/**)",
       "Edit(~/harness/plugins/builder/githooks/**)",
+      "Edit(~/harness/plugins/builder/hooks/**)",
       "Edit(~/harness/plugins/builder/templates/**)",
-      "Bash(git commit *)",
-      "Bash(git push *)",
-      "Bash(git push)",
-      "Bash(gh pr create *)",
-      "Bash(gh pr merge *)",
-      "Bash(npm run release:install*)",
-      "Bash(*install-release.sh*)",
-      "Bash(*lofi-focus.db*)",
-      "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
-      "Edit(~/Library/Application Support/Lofi Focus/lofi-focus.db)"
+      "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)"
     ]
   },
   "hooks": {
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME\"/harness/plugins/builder/hooks/guard-git.sh",
+            "command": "\"$HOME\"/harness/plugins/builder/hooks/guard-git.sh || exit 2",
             "timeout": 10
           }
         ]
