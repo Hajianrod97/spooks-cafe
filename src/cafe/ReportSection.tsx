@@ -47,6 +47,7 @@ export function ReportSection({ phase, todos, onSessions }: Props) {
       {view === "week" ? (
         <div className="status week-nav">
           <button
+            type="button"
             className="step"
             aria-label="Previous week"
             disabled={!report?.hasEarlier}
@@ -68,6 +69,7 @@ export function ReportSection({ phase, todos, onSessions }: Props) {
           </button>
           <span aria-live="polite">{report ? weekLabel(new Date(report.weekStart * 1000)) : " "}</span>
           <button
+            type="button"
             className="step"
             aria-label="Next week"
             disabled={weeksAgo === 0}
@@ -88,7 +90,7 @@ export function ReportSection({ phase, todos, onSessions }: Props) {
             </svg>
           </button>
           {weeksAgo > 0 && (
-            <button className="chalk-link" onClick={() => setWeeksAgo(0)}>
+            <button type="button" className="chalk-link" onClick={() => setWeeksAgo(0)}>
               This week
             </button>
           )}

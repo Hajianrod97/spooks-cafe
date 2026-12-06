@@ -246,7 +246,7 @@ export function Scene({
               <>
                 <div className="caption">Decorating · click a spot</div>
                 <div className="controls">
-                  <button className="chip primary" onClick={() => setDecorating(false)}>
+                  <button type="button" className="chip primary" onClick={() => setDecorating(false)}>
                     Done
                   </button>
                 </div>
@@ -257,6 +257,7 @@ export function Scene({
                 <div className="controls">
                   {!inFocus && (
                     <button
+                      type="button"
                       className="chip primary"
                       disabled={!task}
                       onClick={() => onAction("start_focus", { taskId: task?.id })}
@@ -266,21 +267,21 @@ export function Scene({
                   )}
                   {timer.phase !== "idle" &&
                     (timer.running ? (
-                      <button className="chip" onClick={() => onAction("pause")}>
+                      <button type="button" className="chip" onClick={() => onAction("pause")}>
                         Pause
                       </button>
                     ) : (
-                      <button className="chip" onClick={() => onAction("resume")}>
+                      <button type="button" className="chip" onClick={() => onAction("resume")}>
                         Resume
                       </button>
                     ))}
                   {inFocus && (
-                    <button className="chip" onClick={() => onAction("discard")}>
+                    <button type="button" className="chip" onClick={() => onAction("discard")}>
                       Discard
                     </button>
                   )}
                   {onBreak && (
-                    <button className="chip" onClick={() => onAction("skip_break")}>
+                    <button type="button" className="chip" onClick={() => onAction("skip_break")}>
                       End break
                     </button>
                   )}
@@ -324,7 +325,12 @@ export function Scene({
         </div>
 
         {prev && (
-          <button className="round scene-arrow left" aria-label={`Go to ${prev.label}`} onClick={() => goTo(prev.name)}>
+          <button
+            type="button"
+            className="round scene-arrow left"
+            aria-label={`Go to ${prev.label}`}
+            onClick={() => goTo(prev.name)}
+          >
             <svg
               width="20"
               height="20"
@@ -342,6 +348,7 @@ export function Scene({
         )}
         {next && (
           <button
+            type="button"
             className="round scene-arrow right"
             aria-label={`Go to ${next.label}`}
             onClick={() => goTo(next.name)}
@@ -364,7 +371,12 @@ export function Scene({
 
         {/* Outside the stage, so they stay in the window's corner at any width. */}
         <div className="corner">
-          <button className="shop-button" aria-label={`Shop, ${shop?.balance ?? 0} beans`} onClick={onShop}>
+          <button
+            type="button"
+            className="shop-button"
+            aria-label={`Shop, ${shop?.balance ?? 0} beans`}
+            onClick={onShop}
+          >
             <BeanIcon />
             <span>{shop?.balance ?? "–"}</span>
             {earned && (
@@ -373,7 +385,7 @@ export function Scene({
               </span>
             )}
           </button>
-          <button className="round settings" aria-label="Settings" onClick={onSettings}>
+          <button type="button" className="round settings" aria-label="Settings" onClick={onSettings}>
             <svg
               width="20"
               height="20"
@@ -392,6 +404,7 @@ export function Scene({
           {/* Last in the Tab order: it sits below ⚙. */}
           {(ownsDecor || decorating) && (
             <button
+              type="button"
               className="round decorate-button"
               aria-label="Decorate the cafe"
               aria-pressed={decorating}

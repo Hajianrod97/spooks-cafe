@@ -57,7 +57,7 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
                   <SpookFace />
                 </span>
               </label>
-              <button className="edit" aria-label={`Edit ${task.name}`} onClick={() => onEdit(task)}>
+              <button type="button" className="edit" aria-label={`Edit ${task.name}`} onClick={() => onEdit(task)}>
                 <svg
                   width="16"
                   height="16"
@@ -84,7 +84,7 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
       </ul>
 
       <footer>
-        <button className="chalk-button" onClick={onAdd}>
+        <button type="button" className="chalk-button" onClick={onAdd}>
           <svg
             width="16"
             height="16"
@@ -99,7 +99,7 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
           </svg>
           Add item
         </button>
-        <button className="chalk-button" onClick={onSessions}>
+        <button type="button" className="chalk-button" onClick={onSessions}>
           <svg
             width="16"
             height="16"

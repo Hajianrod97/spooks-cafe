@@ -63,6 +63,7 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
       <div className="transport">
         {spotify && (
           <button
+            type="button"
             className="icon-button"
             aria-label="Previous track"
             onClick={() => call("music_skip", { forward: false })}
@@ -71,6 +72,7 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
           </button>
         )}
         <button
+          type="button"
           className="play"
           aria-label={music.playing ? "Pause music" : "Play music"}
           onClick={() => call("set_music_playing", { playing: !music.playing })}
@@ -78,7 +80,12 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
           <Icon d={music.playing ? PAUSE : PLAY} filled />
         </button>
         {spotify && (
-          <button className="icon-button" aria-label="Next track" onClick={() => call("music_skip", { forward: true })}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Next track"
+            onClick={() => call("music_skip", { forward: true })}
+          >
             <Icon d={NEXT} filled />
           </button>
         )}
@@ -90,6 +97,7 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
         <div className="segmented" role="radiogroup" aria-label="Music service">
           {SERVICES.map(([service, label]) => (
             <button
+              type="button"
               key={service}
               role="radio"
               aria-checked={music.service === service}
@@ -161,7 +169,7 @@ function YouTubeTrack({ music, call }: { music: MusicSnapshot; call: Call }) {
           <span className="track-sub">YouTube · {status(music, "on the TV")}</span>
         </div>
         {music.source === "custom" && music.customUrl && !editingUrl && (
-          <button className="icon-button" aria-label="Change link" onClick={() => setEditingUrl(true)}>
+          <button type="button" className="icon-button" aria-label="Change link" onClick={() => setEditingUrl(true)}>
             <Icon d={EDIT} />
           </button>
         )}
@@ -191,7 +199,7 @@ function SpotifyTrack({ music, call }: { music: MusicSnapshot; call: Call }) {
           <span className="track-sub">Spotify · {status(music, "in Spotify")}</span>
         </div>
         {!editing && (
-          <button className="icon-button" aria-label="Choose playlist" onClick={() => setEditing(true)}>
+          <button type="button" className="icon-button" aria-label="Choose playlist" onClick={() => setEditing(true)}>
             <Icon d={EDIT} />
           </button>
         )}

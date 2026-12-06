@@ -40,10 +40,14 @@ export function TodoList({ tasks, todos: { todos, error, add, setDone, remove },
             confirming === todo.id ? (
               <li key={todo.id} className="confirm" onKeyDown={(e) => e.key === "Escape" && setConfirming(null)}>
                 <span className="text">Stop repeating “{todo.text}”?</span>
-                <button className="chalk-small" onClick={() => remove(todo.id).then(() => setConfirming(null))}>
+                <button
+                  type="button"
+                  className="chalk-small"
+                  onClick={() => remove(todo.id).then(() => setConfirming(null))}
+                >
                   Stop
                 </button>
-                <button className="chalk-small" autoFocus onClick={() => setConfirming(null)}>
+                <button type="button" className="chalk-small" autoFocus onClick={() => setConfirming(null)}>
                   Keep
                 </button>
               </li>
@@ -64,6 +68,7 @@ export function TodoList({ tasks, todos: { todos, error, add, setDone, remove },
                   )}
                 </label>
                 <button
+                  type="button"
                   className="remove"
                   aria-label={todo.daily ? `Stop repeating "${todo.text}"` : `Delete "${todo.text}"`}
                   title={todo.daily ? "Stop repeating" : "Delete"}
@@ -109,7 +114,7 @@ export function TodoList({ tasks, todos: { todos, error, add, setDone, remove },
       )}
 
       <footer>
-        <button className="chalk-button" onClick={() => setAdding(true)}>
+        <button type="button" className="chalk-button" onClick={() => setAdding(true)}>
           <svg
             width="16"
             height="16"

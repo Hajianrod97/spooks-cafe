@@ -139,7 +139,7 @@ export function WeekView({ report, isThisWeek, onSessions }: Props) {
       )}
 
       {isThisWeek && (
-        <button className="chalk-link" onClick={onSessions}>
+        <button type="button" className="chalk-link" onClick={onSessions}>
           See sessions
         </button>
       )}

@@ -133,15 +133,15 @@ function SessionRow({ session: s, onEdit, onDelete }: { session: Session; onEdit
             "· partial"
           )}
         </span>
-        <button className="icon" aria-label="Edit session" onClick={onEdit}>
+        <button type="button" className="icon" aria-label="Edit session" onClick={onEdit}>
           ✎
         </button>
         {confirming ? (
-          <button ref={deleteButton} className="danger" onClick={onDelete}>
+          <button type="button" ref={deleteButton} className="danger" onClick={onDelete}>
             Delete
           </button>
         ) : (
-          <button className="icon" aria-label="Delete session" onClick={() => setConfirming(true)}>
+          <button type="button" className="icon" aria-label="Delete session" onClick={() => setConfirming(true)}>
             🗑
           </button>
         )}
