@@ -272,6 +272,7 @@ mod tests {
             volume: 40,
             playing: true,
             now_playing: None,
+            artwork_url: None,
         };
         assert_eq!(desired_literal(&m), r#""{\"playing\":true,\"volume\":40}""#);
     }

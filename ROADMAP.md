@@ -57,6 +57,7 @@ Statuses marked *(inferred)* were reconstructed during adoption on 2026-12-03. C
 - [ ] 7b-1 Report: Week. `built` *(inferred)*
 - [ ] 7b-2 Report: Trends. `built` *(inferred)*
 - [ ] 7c Cafe shop: beans, hats, decorations. `built` *(inferred)*
+- [ ] 7d Spotify artwork on the TV. `built`. Branch `feat/spotify-tv-artwork`.
 
 ## Next versions (designed with the user first)
 
@@ -65,7 +66,6 @@ From `SPEC.md` → Future:
 - Decorating, fleshed out: paintings, more items and slots, a placement editor
 - Spook's poses, updated
 - Sound effects
-- Spotify artwork on the TV
 
 **Open decision:** where the all-time total is shown (deferred from 4e to the overall UI design).
 

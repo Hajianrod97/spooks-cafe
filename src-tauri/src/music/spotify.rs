@@ -15,11 +15,14 @@ pub(super) const POLL: Duration = Duration::from_secs(3);
 /// The link we last started, so Play resumes it instead of restarting it from the top.
 static STARTED: Mutex<Option<String>> = Mutex::new(None);
 
+#[derive(Debug, PartialEq)]
 pub(super) struct Status {
     pub playing: bool,
     /// `None` while Spotify isn't running.
     pub volume: Option<u8>,
     pub track: Option<String>,
+    /// Only ever an `https://i.scdn.co/` URL: it ends up in an `<img src>`.
+    pub artwork_url: Option<String>,
 }
 
 /// Sends whatever `next` needs that `prev` didn't have. Only talks to Spotify when it's (or
@@ -64,7 +67,7 @@ pub(super) fn skip(forward: bool) -> Result<()> {
 /// Reads Spotify's state without launching it. `None` if the read itself failed.
 pub(super) fn status() -> Option<Status> {
     if !running() {
-        return Some(Status { playing: false, volume: None, track: None });
+        return Some(Status { playing: false, volume: None, track: None, artwork_url: None });
     }
     let out = osascript(
         r#"tell application "Spotify"
@@ -72,15 +75,27 @@ pub(super) fn status() -> Option<Status> {
              try
                set t to (name of current track) & " — " & (artist of current track)
              end try
-             return (player state as text) & linefeed & (sound volume as text) & linefeed & t
+             set a to ""
+             try
+               set a to artwork url of current track
+             end try
+             return (player state as text) & linefeed & (sound volume as text) & linefeed & t & linefeed & a
            end tell"#,
     )
     .ok()?;
+    parse_status(&out)
+}
+
+/// Reads the script's output: player state, volume, track and artwork URL, one per line. Pure,
+/// so it can be tested without Spotify.
+fn parse_status(out: &str) -> Option<Status> {
     let mut lines = out.lines();
     let playing = lines.next()? == "playing";
     let volume = lines.next()?.trim().parse().ok();
     let track = lines.next().map(str::to_string).filter(|t| !t.is_empty());
-    Some(Status { playing, volume, track })
+    // The trailing slash matters: it stops `https://i.scdn.co.evil.com/…` passing.
+    let artwork_url = lines.next().filter(|u| u.starts_with("https://i.scdn.co/")).map(str::to_string);
+    Some(Status { playing, volume, track, artwork_url })
 }
 
 /// Accepts open.spotify.com share links and `spotify:` URIs for playlists and albums.
@@ -145,6 +160,62 @@ fn osascript(script: &str) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parses_player_state_volume_and_track() {
+        let status = |playing, volume| Status {
+            playing,
+            volume: Some(volume),
+            track: Some("Song — Artist".into()),
+            artwork_url: None,
+        };
+        assert_eq!(parse_status("playing\n42\nSong — Artist"), Some(status(true, 42)));
+        assert_eq!(parse_status("paused\n7\nSong — Artist"), Some(status(false, 7)));
+    }
+
+    #[test]
+    fn reads_the_artwork_line() {
+        let art = "https://i.scdn.co/image/ab67616d0000b273b13b72e91604860dadaceba1";
+        let status = parse_status(&format!("playing\n42\nSong — Artist\n{art}")).unwrap();
+        assert_eq!(status.artwork_url.as_deref(), Some(art));
+        assert_eq!(status.track.as_deref(), Some("Song — Artist"), "the track line is unaffected");
+    }
+
+    #[test]
+    fn only_trusts_the_spotify_image_host() {
+        for bad in [
+            "http://i.scdn.co/image/abc",
+            "https://evil.com/image/abc",
+            "https://i.scdn.co.evil.com/image/abc",
+            "https://i.scdn.co",
+            "javascript:alert(1)",
+            "",
+        ] {
+            let status = parse_status(&format!("playing\n42\nSong — Artist\n{bad}")).unwrap();
+            assert_eq!(status.artwork_url, None, "{bad:?}");
+            assert_eq!(status.track.as_deref(), Some("Song — Artist"), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn three_lines_still_parse_without_artwork() {
+        assert_eq!(parse_status("playing\n42\nSong — Artist").unwrap().artwork_url, None);
+    }
+
+    #[test]
+    fn no_track_loaded_leaves_the_track_empty() {
+        let track = |out: &str| parse_status(out).unwrap().track;
+        assert_eq!(track("paused\n50\n"), None, "empty third line");
+        assert_eq!(track("paused\n50"), None, "no third line");
+    }
+
+    #[test]
+    fn unreadable_output_is_no_status() {
+        assert_eq!(parse_status(""), None);
+        assert_eq!(parse_status("playing"), None, "volume line missing");
+        // A volume we can't read doesn't discard the rest: the watcher keeps its own.
+        assert_eq!(parse_status("playing\nabc\nx").unwrap().volume, None);
+    }
 
     #[test]
     fn normalizes_spotify_links() {

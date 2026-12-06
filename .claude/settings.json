@@ -35,5 +35,6 @@
   },
   "enabledPlugins": {
     "builder@harness": true
-  }
+  },
+  "effortLevel": "high"
 }

@@ -97,6 +97,7 @@ How Spook's Cafe is put together and why. Read the section you need; the critica
 
 - Drives the Spotify app with `osascript`. `ensure_installed` runs before any `tell`, and `is running` checks don't launch the app.
 - A 3 s watcher adopts state changed inside Spotify, except within 3 s of our own command (`COMMAND_SETTLE`).
+- **Artwork:** the same AppleScript that reads state also returns `artwork url of current track` as its 4th line. `parse_status` (pure, unit-tested) keeps it only if it starts with `https://i.scdn.co/`, and the watcher puts it in `MusicSnapshot.artwork_url` (not stored, cleared when the service isn't Spotify). `useTvThumbnail` returns it as is for Spotify, so there's no fetch: the webview loads the CDN image directly (`csp` is null). It reuses `.tv-screen`, so it's cropped by `object-fit: cover`, dims when paused, and falls back to the drawn play button if it fails to load.
 - `src-tauri/Info.plist` adds `NSAppleEventsUsageDescription`.
 - In dev, macOS attributes the Automation permission to the app at the top of the process chain (VS Code when run from its terminal), so the prompt and the System Settings entry say Visual Studio Code. The built `.app` asks under its own name.
 
