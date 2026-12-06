@@ -56,6 +56,9 @@ pub struct MusicSnapshot {
     pub playing: bool,
     /// "Track — Artist", Spotify only; read from the app, not stored.
     pub now_playing: Option<String>,
+    /// The track's album art, Spotify only; read from the app, not stored. Always an
+    /// `https://i.scdn.co/` URL, checked where it's read.
+    pub artwork_url: Option<String>,
 }
 
 impl MusicSnapshot {
@@ -110,6 +113,7 @@ fn change(app: &AppHandle, f: impl FnOnce(&mut MusicSnapshot) -> Result<()>) -> 
         f(&mut music.snapshot)?;
         if music.snapshot.service != Service::Spotify {
             music.snapshot.now_playing = None;
+            music.snapshot.artwork_url = None;
         }
         save(&app.state::<Db>().0.lock().unwrap(), &music.snapshot)?;
         music.last_command = Instant::now();
@@ -171,6 +175,7 @@ pub fn spawn_watcher(app: AppHandle) {
                 return;
             }
             m.now_playing = status.track.clone();
+            m.artwork_url = status.artwork_url.clone();
             if settled {
                 m.playing = status.playing;
                 // Unknown while Spotify is closed; keep ours for when it opens.
@@ -301,6 +306,7 @@ fn load(conn: &Connection) -> Result<MusicSnapshot> {
                 volume: row.get(4)?,
                 playing: false,
                 now_playing: None,
+                artwork_url: None,
             })
         },
     )?;
@@ -340,12 +346,13 @@ mod tests {
             volume: 20,
             playing: true,
             now_playing: Some("Song — Artist".into()),
+            artwork_url: Some("https://i.scdn.co/image/abc".into()),
         };
         save(&conn, &saved).unwrap();
         let loaded = load(&conn).unwrap();
         assert_eq!(
             loaded,
-            MusicSnapshot { playing: false, now_playing: None, ..saved },
+            MusicSnapshot { playing: false, now_playing: None, artwork_url: None, ..saved },
             "everything but playback state survives a relaunch"
         );
     }
