@@ -74,7 +74,13 @@ function TaskTrends({ tasks }: { tasks: TaskTrend[] }) {
           return (
             <li key={t.taskId}>
               <span className="name">{taskName(t)}</span>
-              <svg width={width} height={PLOT + 2} viewBox={`0 0 ${width} ${PLOT + 2}`} role="img" aria-label={`${t.name}, hours per week, oldest first: ${summary}`}>
+              <svg
+                width={width}
+                height={PLOT + 2}
+                viewBox={`0 0 ${width} ${PLOT + 2}`}
+                role="img"
+                aria-label={`${t.name}, hours per week, oldest first: ${summary}`}
+              >
                 <line x1={0} x2={width} y1={PLOT + 1} y2={PLOT + 1} className="baseline" />
                 {t.weeks.map((w, i) => {
                   const x = i * BAR_STEP;
@@ -99,7 +105,15 @@ function TaskTrends({ tasks }: { tasks: TaskTrend[] }) {
                           opacity={i === t.weeks.length - 1 ? 0.45 : 1}
                         />
                       )}
-                      {w.targetMinutes ? <line x1={x - 1} x2={x + BAR + 1} y1={y(w.targetMinutes)} y2={y(w.targetMinutes)} className="target" /> : null}
+                      {w.targetMinutes ? (
+                        <line
+                          x1={x - 1}
+                          x2={x + BAR + 1}
+                          y1={y(w.targetMinutes)}
+                          y2={y(w.targetMinutes)}
+                          className="target"
+                        />
+                      ) : null}
                     </g>
                   );
                 })}
@@ -139,8 +153,11 @@ export function TrendsView({ report }: { report: TrendsReport }) {
   }
 
   const weekday =
-    i.bestWeekday === null ? "—" : new Date(2024, 0, 1 + i.bestWeekday).toLocaleDateString(undefined, { weekday: "long" }); // 1 Jan 2024 was a Monday
-  const hour = i.bestHour === null ? "—" : new Date(2024, 0, 1, i.bestHour).toLocaleTimeString(undefined, { hour: "numeric" });
+    i.bestWeekday === null
+      ? "—"
+      : new Date(2024, 0, 1 + i.bestWeekday).toLocaleDateString(undefined, { weekday: "long" }); // 1 Jan 2024 was a Monday
+  const hour =
+    i.bestHour === null ? "—" : new Date(2024, 0, 1, i.bestHour).toLocaleTimeString(undefined, { hour: "numeric" });
 
   return (
     <div className="trends-view">

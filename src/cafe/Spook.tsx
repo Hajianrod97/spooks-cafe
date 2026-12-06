@@ -50,7 +50,12 @@ export const COUNTER_POSES: PoseSet = {
 
 export const TABLE_POSES: PoseSet = {
   idle: { src: idleTableArt, alt: "Spook resting his cheeks on his mitts" },
-  focus: { src: focusTableArt, alt: "Spook with headphones on, typing on a laptop", props: focusTableProps, headphones: true },
+  focus: {
+    src: focusTableArt,
+    alt: "Spook with headphones on, typing on a laptop",
+    props: focusTableProps,
+    headphones: true,
+  },
   break: { src: breakTableArt, alt: "Spook looking at his phone" },
   sleep: { src: sleepTableArt, alt: "Spook dozing on the table" },
 };
@@ -67,7 +72,12 @@ interface SpookProps {
 export const OUTSIDE_POSES: PoseSet = {
   idle: { src: idleOutsideArt, alt: "Spook leaning on the doorframe, waving" },
   // Out on the pavement in front of the left window, clear of the buttons under the doorway.
-  focus: { src: focusOutsideArt, alt: "Spook sweeping the pavement", held: focusOutsideHeld, offset: { x: -155, y: 34 } },
+  focus: {
+    src: focusOutsideArt,
+    alt: "Spook sweeping the pavement",
+    held: focusOutsideHeld,
+    offset: { x: -155, y: 34 },
+  },
   break: { src: breakOutsideArt, alt: "Spook petting Mochi the ghost cat" },
   sleep: { src: sleepOutsideArt, alt: "Spook dozing against the doorframe", props: sleepOutsideProps },
 };

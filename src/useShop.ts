@@ -45,10 +45,7 @@ export function useShop() {
   }, []);
 
   // Rejections carry the Rust error message, for the dialog to show.
-  const run = useCallback(
-    (cmd: string, args: Record<string, unknown>) => invoke<Shop>(cmd, args).then(setShop),
-    [],
-  );
+  const run = useCallback((cmd: string, args: Record<string, unknown>) => invoke<Shop>(cmd, args).then(setShop), []);
 
   return {
     shop,

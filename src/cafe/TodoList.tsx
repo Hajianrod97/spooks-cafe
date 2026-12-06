@@ -50,7 +50,11 @@ export function TodoList({ tasks, todos: { todos, error, add, setDone, remove },
             ) : (
               <li key={todo.id} className={todo.doneAt === null ? undefined : "done"}>
                 <label>
-                  <input type="checkbox" checked={todo.doneAt !== null} onChange={(e) => setDone(todo.id, e.target.checked)} />
+                  <input
+                    type="checkbox"
+                    checked={todo.doneAt !== null}
+                    onChange={(e) => setDone(todo.id, e.target.checked)}
+                  />
                   <span className="text">{todo.text}</span>
                   {todo.taskName && (
                     <span className="tag">
@@ -65,7 +69,16 @@ export function TodoList({ tasks, todos: { todos, error, add, setDone, remove },
                   title={todo.daily ? "Stop repeating" : "Delete"}
                   onClick={() => (todo.daily ? setConfirming(todo.id) : remove(todo.id))}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
                     <path d="M6 6l12 12M18 6 6 18" />
                   </svg>
                 </button>
@@ -97,7 +110,16 @@ export function TodoList({ tasks, todos: { todos, error, add, setDone, remove },
 
       <footer>
         <button className="chalk-button" onClick={() => setAdding(true)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <path d="M12 5v14M5 12h14" />
           </svg>
           Add to-do

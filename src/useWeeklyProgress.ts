@@ -11,9 +11,7 @@ export function useWeeklyProgress(phase: Phase | undefined) {
   const [progress, setProgress] = useState(new Map<number, TaskProgress>());
 
   const reload = useCallback(() => {
-    invoke<TaskProgress[]>("weekly_progress").then((rows) =>
-      setProgress(new Map(rows.map((r) => [r.taskId, r]))),
-    );
+    invoke<TaskProgress[]>("weekly_progress").then((rows) => setProgress(new Map(rows.map((r) => [r.taskId, r]))));
   }, []);
 
   useEffect(reload, [phase, reload]);

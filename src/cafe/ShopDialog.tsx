@@ -39,11 +39,14 @@ export function ShopDialog({ shop: { shop, buy }, onClose }: Props) {
   function onBuy(item: Item) {
     if (confirming !== item.id) return setConfirming(item.id);
     setConfirming(null);
-    buy(item.id).then(() => {
-      setError("");
-      // A bought hat goes on by itself, so the try-on follows what he's wearing again.
-      if (item.kind === "hat") setTrying(undefined);
-    }, (e) => setError(String(e)));
+    buy(item.id).then(
+      () => {
+        setError("");
+        // A bought hat goes on by itself, so the try-on follows what he's wearing again.
+        if (item.kind === "hat") setTrying(undefined);
+      },
+      (e) => setError(String(e)),
+    );
   }
 
   // Esc backs out of a pending purchase before it closes the shop.
@@ -56,7 +59,12 @@ export function ShopDialog({ shop: { shop, buy }, onClose }: Props) {
 
   function onTabKey(e: KeyboardEvent) {
     const i = TABS.findIndex((t) => t.id === tab);
-    const to = { ArrowRight: (i + 1) % TABS.length, ArrowLeft: (i + TABS.length - 1) % TABS.length, Home: 0, End: TABS.length - 1 }[e.key];
+    const to = {
+      ArrowRight: (i + 1) % TABS.length,
+      ArrowLeft: (i + TABS.length - 1) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     setTab(TABS[to].id);
@@ -126,7 +134,12 @@ export function ShopDialog({ shop: { shop, buy }, onClose }: Props) {
             <ul className="shop-items">
               {HATS.map((hat) => (
                 <li key={hat.id} className={shownHat === hat.id ? "shown" : undefined}>
-                  <button type="button" className="shop-try" aria-pressed={shownHat === hat.id} onClick={() => setTrying(hat.id)}>
+                  <button
+                    type="button"
+                    className="shop-try"
+                    aria-pressed={shownHat === hat.id}
+                    onClick={() => setTrying(hat.id)}
+                  >
                     {hat.name}
                     {shop.hat === hat.id && <span className="hint"> · wearing</span>}
                   </button>
@@ -155,7 +168,9 @@ export function ShopDialog({ shop: { shop, buy }, onClose }: Props) {
                 );
               })}
             </ul>
-            {DECOR.some((d) => owns(d.id)) && <p className="hint shop-how">Place decorations with the brush button, next to your beans.</p>}
+            {DECOR.some((d) => owns(d.id)) && (
+              <p className="hint shop-how">Place decorations with the brush button, next to your beans.</p>
+            )}
           </>
         )}
       </div>
@@ -164,7 +179,9 @@ export function ShopDialog({ shop: { shop, buy }, onClose }: Props) {
 
       <div className="actions">
         <span className="spacer" />
-        <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+        <button type="button" onClick={() => dialog.current?.close()}>
+          Close
+        </button>
       </div>
     </dialog>
   );

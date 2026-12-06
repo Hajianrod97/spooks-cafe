@@ -30,7 +30,16 @@ export type Item = HatItem | DecorItem;
 export const CATALOGUE: Item[] = [
   { id: "beanie", kind: "hat", name: "Beanie", price: 60 },
   { id: "witch-hat", kind: "hat", name: "Witch hat", price: 200 },
-  { id: "pumpkin", kind: "surface", name: "Jack-o'-lantern", price: 150, art: pumpkin, glow: pumpkinGlow, width: 48, height: 42 },
+  {
+    id: "pumpkin",
+    kind: "surface",
+    name: "Jack-o'-lantern",
+    price: 150,
+    art: pumpkin,
+    glow: pumpkinGlow,
+    width: 48,
+    height: 42,
+  },
 ];
 
 export interface Slot {
@@ -51,10 +60,47 @@ export interface Slot {
 
 // Placed against the layout contract in SPEC.md: off the sign, Spook's spot and the bottom band.
 export const SLOTS: Slot[] = [
-  { id: "counter-left", scene: "counter", label: "Counter · left of Spook", kind: "surface", layer: "front", x: 393, y: 251, scale: 0.9 },
-  { id: "counter-right", scene: "counter", label: "Counter · right of Spook", kind: "surface", layer: "front", x: 580, y: 251, scale: 1 },
-  { id: "tables-table", scene: "tables", label: "Tables · Spook's table", kind: "surface", layer: "front", x: 556, y: 244, scale: 0.9 },
-  { id: "tables-shelf", scene: "tables", label: "Tables · bookshelf", kind: "surface", layer: "back", x: 789, y: 141, scale: 0.7, menuBelow: true },
+  {
+    id: "counter-left",
+    scene: "counter",
+    label: "Counter · left of Spook",
+    kind: "surface",
+    layer: "front",
+    x: 393,
+    y: 251,
+    scale: 0.9,
+  },
+  {
+    id: "counter-right",
+    scene: "counter",
+    label: "Counter · right of Spook",
+    kind: "surface",
+    layer: "front",
+    x: 580,
+    y: 251,
+    scale: 1,
+  },
+  {
+    id: "tables-table",
+    scene: "tables",
+    label: "Tables · Spook's table",
+    kind: "surface",
+    layer: "front",
+    x: 556,
+    y: 244,
+    scale: 0.9,
+  },
+  {
+    id: "tables-shelf",
+    scene: "tables",
+    label: "Tables · bookshelf",
+    kind: "surface",
+    layer: "back",
+    x: 789,
+    y: 141,
+    scale: 0.7,
+    menuBelow: true,
+  },
 ];
 
 export const itemById = (id: string) => CATALOGUE.find((i) => i.id === id);

@@ -15,15 +15,28 @@
   -webkit-text-size-adjust: 100%;
 }
 
-body { margin: 0; }
+body {
+  margin: 0;
+}
 
-.below { padding: 1rem 1rem 1.5rem; text-align: center; }
+.below {
+  padding: 1rem 1rem 1.5rem;
+  text-align: center;
+}
 
 /* Controls only inherit the app's type here; each component styles its own look. */
 input,
-button { font-family: inherit; font-size: 1em; font-weight: 500; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
+button {
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 500;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
 
 /* Read by screen readers, not shown. Used across the app (the menu's radios, the sessions list). */
 .visually-hidden {
@@ -35,14 +48,30 @@ button:disabled { cursor: not-allowed; }
   white-space: nowrap;
 }
 
-.swatch { width: 0.8rem; height: 0.8rem; border-radius: 50%; }
-.error { color: #e5484d; }
+.swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
+.error {
+  color: #e5484d;
+}
 
-.hint { opacity: 0.6; font-size: 0.9em; }
+.hint {
+  opacity: 0.6;
+  font-size: 0.9em;
+}
 
-
-button.icon { min-width: 24px; min-height: 24px; padding: 0.1rem 0.45rem; background: transparent; opacity: 0.5; }
-button.icon:hover { opacity: 1; }
+button.icon {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0.1rem 0.45rem;
+  background: transparent;
+  opacity: 0.5;
+}
+button.icon:hover {
+  opacity: 1;
+}
 
 /* Dialogs are cream menu cards with the same ink outline as the scene's stickers. */
 .editor {
@@ -57,53 +86,170 @@ button.icon:hover { opacity: 1; }
   /* Radios and checkboxes in ink rather than the system blue. */
   accent-color: var(--ink);
 }
-.editor::backdrop { background: rgba(30, 27, 60, 0.55); }
-.editor h2 { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 600; }
-.editor form { display: flex; flex-direction: column; gap: 0.75rem; }
-.editor label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85em; flex: 1; min-width: 0; }
+.editor::backdrop {
+  background: rgba(30, 27, 60, 0.55);
+}
+.editor h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.editor form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85em;
+  flex: 1;
+  min-width: 0;
+}
 /* Inputs have an intrinsic width; without this they overflow narrow columns instead of shrinking. */
-.editor input { padding: 0.4em 0.6em; width: 100%; box-sizing: border-box; }
-.editor select { padding: 0.35em; border-radius: 8px; width: 100%; box-sizing: border-box; }
-.editor fieldset.scene-settings { display: flex; flex-direction: column; gap: 0.5rem; }
-.editor fieldset.scene-settings .hint { margin: 0; }
-.editor .pair { display: flex; gap: 0.5rem; }
-.editor summary { cursor: pointer; font-size: 0.9em; }
-.editor details .hint { margin: 0.25rem 0 0.5rem; }
-.editor .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.25rem; }
-.editor .actions button { padding: 0.45em 0.9em; }
-.editor .spacer { flex: 1; }
-.palette { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.editor input {
+  padding: 0.4em 0.6em;
+  width: 100%;
+  box-sizing: border-box;
+}
+.editor select {
+  padding: 0.35em;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.editor fieldset.scene-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.editor fieldset.scene-settings .hint {
+  margin: 0;
+}
+.editor .pair {
+  display: flex;
+  gap: 0.5rem;
+}
+.editor summary {
+  cursor: pointer;
+  font-size: 0.9em;
+}
+.editor details .hint {
+  margin: 0.25rem 0 0.5rem;
+}
+.editor .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+.editor .actions button {
+  padding: 0.45em 0.9em;
+}
+.editor .spacer {
+  flex: 1;
+}
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
 .editor input,
 .editor select,
 .note-prompt input,
-.music .link-form input { color: var(--ink); background: #fff; border: 2px solid #cfc9e6; border-radius: 8px; }
+.music .link-form input {
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid #cfc9e6;
+  border-radius: 8px;
+}
 /* Text fields show focus with their border, so they don't also need an outline. */
 .editor input:not([type="checkbox"], [type="radio"]):focus,
 .editor select:focus,
 .note-prompt input:focus,
-.music .link-form input:focus { border-color: var(--ink); outline: none; }
-.editor button { color: var(--ink); background: #fff8ec; border: 2px solid var(--ink); border-radius: 999px; }
-.editor button:disabled { opacity: 0.45; }
+.music .link-form input:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+.editor button {
+  color: var(--ink);
+  background: #fff8ec;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+.editor button:disabled {
+  opacity: 0.45;
+}
 .editor button:focus-visible,
-.editor input:is([type="checkbox"], [type="radio"]):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.editor button:hover { background: #fff; border-color: var(--ink); }
-.editor button:active { background: #f2ecdf; }
-.editor button[type="submit"] { background: #f2c46d; }
-.editor button[type="submit"]:hover { background: #ffd878; }
-.editor button.icon { border: 0; border-radius: 6px; background: transparent; }
-.editor .swatch-pick { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
-.editor .swatch-pick[aria-checked="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 2px #fff; }
+.editor input:is([type="checkbox"], [type="radio"]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.editor button:hover {
+  background: #fff;
+  border-color: var(--ink);
+}
+.editor button:active {
+  background: #f2ecdf;
+}
+.editor button[type="submit"] {
+  background: #f2c46d;
+}
+.editor button[type="submit"]:hover {
+  background: #ffd878;
+}
+.editor button.icon {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.editor .swatch-pick {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.editor .swatch-pick[aria-checked="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 2px #fff;
+}
 /* .error's red is for the dark background; on cream it needs to be darker to stay readable. */
 .editor button.danger,
 .editor .error,
-.note-prompt .error { color: #b8323a; }
+.note-prompt .error {
+  color: #b8323a;
+}
 
-.editor fieldset { border: none; padding: 0; margin: 0; }
-.editor legend { font-size: 0.9em; padding: 0; margin-bottom: 0.4rem; }
-.editor .pair label { font-size: 0.8em; }
-.editor label.toggle { flex-direction: row; align-items: center; gap: 0.5rem; font-size: 0.9em; }
-.editor label.toggle input { padding: 0; width: auto; }
-.editor .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.editor fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.editor legend {
+  font-size: 0.9em;
+  padding: 0;
+  margin-bottom: 0.4rem;
+}
+.editor .pair label {
+  font-size: 0.8em;
+}
+.editor label.toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9em;
+}
+.editor label.toggle input {
+  padding: 0;
+  width: auto;
+}
+.editor .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
 
 /* A note pinned to the counter during a break. */
 .note-prompt {
@@ -121,25 +267,88 @@ button.icon:hover { opacity: 1; }
   text-align: left;
   transform: rotate(-0.6deg);
 }
-.note-prompt .swatch, .session .swatch { display: inline-block; vertical-align: middle; }
-.note-prompt input { padding: 0.45em 0.7em; }
+.note-prompt .swatch,
+.session .swatch {
+  display: inline-block;
+  vertical-align: middle;
+}
+.note-prompt input {
+  padding: 0.45em 0.7em;
+}
 
-.editor.sessions { width: min(440px, 92vw); max-height: 80vh; }
-.sessions h3 { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; margin: 0.9rem 0 0.3rem; }
-.session { padding: 0.3rem 0; border-bottom: 1px solid rgba(128, 128, 128, 0.15); }
-.session-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
-.session .time { font-variant-numeric: tabular-nums; opacity: 0.7; font-size: 0.9em; width: 3.2rem; }
-.session .name { flex: 1; }
-.session .stats { opacity: 0.7; font-size: 0.85em; }
-.session .note { font-size: 0.85em; opacity: 0.75; margin-left: 3.65rem; }
-.session button.danger { padding: 0.15rem 0.6rem; }
-.session-form { display: flex; flex-direction: column; gap: 0.4rem; }
-.session-form select { flex: 1; padding: 0.35em; border-radius: 8px; }
-.session-form input.minutes { width: 4.5rem; }
-.session .tag { font-size: 0.75em; opacity: 0.6; margin-left: 0.4rem; padding: 0 0.35rem; border: 1px solid currentColor; border-radius: 4px; }
+.editor.sessions {
+  width: min(440px, 92vw);
+  max-height: 80vh;
+}
+.sessions h3 {
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+  margin: 0.9rem 0 0.3rem;
+}
+.session {
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+}
+.session-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.session .time {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+  font-size: 0.9em;
+  width: 3.2rem;
+}
+.session .name {
+  flex: 1;
+}
+.session .stats {
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+.session .note {
+  font-size: 0.85em;
+  opacity: 0.75;
+  margin-left: 3.65rem;
+}
+.session button.danger {
+  padding: 0.15rem 0.6rem;
+}
+.session-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.session-form select {
+  flex: 1;
+  padding: 0.35em;
+  border-radius: 8px;
+}
+.session-form input.minutes {
+  width: 4.5rem;
+}
+.session .tag {
+  font-size: 0.75em;
+  opacity: 0.6;
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
 
-.editor .signin { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-.editor .signin button { padding: 0.6em 1.2em; }
+.editor .signin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.editor .signin button {
+  padding: 0.6em 1.2em;
+}
 
 /* The music strip: a dark radio under the scene, same width as the chalkboard. */
 .music {
@@ -159,11 +368,26 @@ button.icon:hover { opacity: 1; }
   background: #211d42;
   text-align: left;
 }
-.music .transport { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 4px; }
-.music .track { grid-column: 2; grid-row: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.music .transport {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.music .track {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .music .music-settings,
 .music .link-form,
-.music .error { grid-column: 1 / -1; }
+.music .error {
+  grid-column: 1 / -1;
+}
 
 .music .play {
   width: 44px;
@@ -177,7 +401,10 @@ button.icon:hover { opacity: 1; }
   color: var(--ink);
   background: var(--cream);
 }
-.music .play:hover { background: #fff; border-color: var(--ink); }
+.music .play:hover {
+  background: #fff;
+  border-color: var(--ink);
+}
 .music .icon-button {
   width: 32px;
   height: 32px;
@@ -191,11 +418,23 @@ button.icon:hover { opacity: 1; }
   color: var(--lavender);
   background: transparent;
 }
-.music .icon-button:hover { color: var(--cream); background: rgba(255, 255, 255, 0.08); }
+.music .icon-button:hover {
+  color: var(--cream);
+  background: rgba(255, 255, 255, 0.08);
+}
 .music button:focus-visible,
-.music .volume input:focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; }
+.music .volume input:focus-visible {
+  outline: 2px solid var(--lavender);
+  outline-offset: 2px;
+}
 
-.music .track-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.music .track-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .music .track-title {
   display: flex;
   align-items: center;
@@ -221,10 +460,26 @@ button.icon:hover { opacity: 1; }
   color: inherit;
   cursor: pointer;
 }
-.music .track-sub { font-size: 12px; line-height: 1.2; color: var(--lavender); }
+.music .track-sub {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--lavender);
+}
 
-.music .music-settings { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.segmented { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #2b2850; }
+.music .music-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #2b2850;
+}
 .segmented button {
   min-height: 28px;
   padding: 0 12px;
@@ -234,28 +489,78 @@ button.icon:hover { opacity: 1; }
   color: var(--lavender);
   background: transparent;
 }
-.segmented button[aria-checked="true"] { color: var(--cream); background: #4a4590; }
-.music .volume { flex: 1; max-width: 220px; display: flex; align-items: center; gap: 6px; color: var(--lavender); }
+.segmented button[aria-checked="true"] {
+  color: var(--cream);
+  background: #4a4590;
+}
+.music .volume {
+  flex: 1;
+  max-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lavender);
+}
 /* 24 px tall to be easy to hit, with negative margins so the row keeps its height. */
-.music .volume input { flex: 1; min-width: 0; height: 24px; margin-block: -4px; padding: 0; background: transparent; accent-color: var(--lavender); }
+.music .volume input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin-block: -4px;
+  padding: 0;
+  background: transparent;
+  accent-color: var(--lavender);
+}
 
-.music .link-form { display: flex; gap: 6px; }
+.music .link-form {
+  display: flex;
+  gap: 6px;
+}
 .music .link-form input {
   flex: 1;
   min-width: 0;
   padding: 0.45em 0.7em;
 }
-.music .link-form button { padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; color: var(--ink); background: var(--cream); }
-.music .link-form button[type="submit"] { background: #f2c46d; }
-.music .error { margin: 0; }
+.music .link-form button {
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--cream);
+}
+.music .link-form button[type="submit"] {
+  background: #f2c46d;
+}
+.music .error {
+  margin: 0;
+}
 
 /* The cafe shop. Tabs are underlined like the chalkboard's, but in ink on the cream card. */
-.editor.shop { width: min(380px, 92vw); }
-.editor.shop h2 { margin-bottom: 0.25rem; }
-.shop-balance { display: flex; align-items: center; gap: 0.3rem; margin: 0 0 0.75rem; }
-.shop-balance strong { font-size: 1.15em; font-variant-numeric: tabular-nums; }
-.shop-balance .hint { font-size: 0.85em; }
-.editor .shop-tabs { display: flex; gap: 1rem; border-bottom: 2px solid rgba(62, 58, 110, 0.15); margin-bottom: 0.6rem; }
+.editor.shop {
+  width: min(380px, 92vw);
+}
+.editor.shop h2 {
+  margin-bottom: 0.25rem;
+}
+.shop-balance {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.75rem;
+}
+.shop-balance strong {
+  font-size: 1.15em;
+  font-variant-numeric: tabular-nums;
+}
+.shop-balance .hint {
+  font-size: 0.85em;
+}
+.editor .shop-tabs {
+  display: flex;
+  gap: 1rem;
+  border-bottom: 2px solid rgba(62, 58, 110, 0.15);
+  margin-bottom: 0.6rem;
+}
 .editor .shop-tabs button {
   border: 0;
   border-radius: 0;
@@ -266,20 +571,82 @@ button.icon:hover { opacity: 1; }
   font-weight: 500;
   opacity: 0.6;
 }
-.editor .shop-tabs button:hover { background: transparent; opacity: 1; }
-.editor .shop-tabs button[aria-selected="true"] { opacity: 1; border-bottom-color: var(--ink); }
-.shop-tryon { position: relative; width: 120px; height: 126px; margin: 0 auto 0.4rem; }
-.shop-tryon img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.shop-items { list-style: none; margin: 0; padding: 0; }
-.shop-items > li { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(62, 58, 110, 0.12); }
-.shop-items > li:last-child { border-bottom: 0; }
-.shop-thumb { width: 36px; height: 32px; }
-.shop-name { flex: 1; }
-.shop-name .hint { display: block; font-size: 0.8em; }
-.editor button.shop-try { flex: 1; text-align: left; border: 0; background: transparent; padding: 0.2rem 0.3rem; border-radius: 6px; }
-.editor button.shop-try:hover { background: rgba(62, 58, 110, 0.06); }
-.shop-items > li.shown .shop-try { font-weight: 600; }
-.editor .shop-items button:not(.shop-try) { padding: 0.25em 0.75em; display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
-.editor button.shop-buy.asking { background: #f2c46d; }
-.shop-owned { font-size: 0.85em; opacity: 0.6; padding: 0 0.4rem; }
-.shop-how { margin: 0.5rem 0 0; font-size: 0.85em; }
+.editor .shop-tabs button:hover {
+  background: transparent;
+  opacity: 1;
+}
+.editor .shop-tabs button[aria-selected="true"] {
+  opacity: 1;
+  border-bottom-color: var(--ink);
+}
+.shop-tryon {
+  position: relative;
+  width: 120px;
+  height: 126px;
+  margin: 0 auto 0.4rem;
+}
+.shop-tryon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shop-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.shop-items > li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(62, 58, 110, 0.12);
+}
+.shop-items > li:last-child {
+  border-bottom: 0;
+}
+.shop-thumb {
+  width: 36px;
+  height: 32px;
+}
+.shop-name {
+  flex: 1;
+}
+.shop-name .hint {
+  display: block;
+  font-size: 0.8em;
+}
+.editor button.shop-try {
+  flex: 1;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0.3rem;
+  border-radius: 6px;
+}
+.editor button.shop-try:hover {
+  background: rgba(62, 58, 110, 0.06);
+}
+.shop-items > li.shown .shop-try {
+  font-weight: 600;
+}
+.editor .shop-items button:not(.shop-try) {
+  padding: 0.25em 0.75em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.editor button.shop-buy.asking {
+  background: #f2c46d;
+}
+.shop-owned {
+  font-size: 0.85em;
+  opacity: 0.6;
+  padding: 0 0.4rem;
+}
+.shop-how {
+  margin: 0.5rem 0 0;
+  font-size: 0.85em;
+}

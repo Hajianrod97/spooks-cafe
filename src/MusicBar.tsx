@@ -16,9 +16,17 @@ const SOURCES: [MusicSource, string][] = [
 type Call = (cmd: string, args?: Record<string, unknown>) => Promise<boolean>;
 
 const Icon = ({ d, filled = false }: { d: string; filled?: boolean }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
-    fill={filled ? "currentColor" : "none"} stroke={filled ? "none" : "currentColor"}
-    strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill={filled ? "currentColor" : "none"}
+    stroke={filled ? "none" : "currentColor"}
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d={d} />
   </svg>
 );
@@ -54,7 +62,11 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
     <section className="music" aria-label="Music">
       <div className="transport">
         {spotify && (
-          <button className="icon-button" aria-label="Previous track" onClick={() => call("music_skip", { forward: false })}>
+          <button
+            className="icon-button"
+            aria-label="Previous track"
+            onClick={() => call("music_skip", { forward: false })}
+          >
             <Icon d={PREV} filled />
           </button>
         )}
@@ -127,10 +139,22 @@ function YouTubeTrack({ music, call }: { music: MusicSnapshot; call: Call }) {
               onChange={(e) => pickSource(e.target.value as MusicSource)}
             >
               {SOURCES.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
-            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="m6 9 6 6 6-6" />
             </svg>
           </span>
@@ -161,7 +185,9 @@ function SpotifyTrack({ music, call }: { music: MusicSnapshot; call: Call }) {
     <>
       <div className="track">
         <div className="track-text">
-          <span className="track-title" title={title}>{title}</span>
+          <span className="track-title" title={title}>
+            {title}
+          </span>
           <span className="track-sub">Spotify · {status(music, "in Spotify")}</span>
         </div>
         {!editing && (
@@ -203,7 +229,9 @@ function LinkForm({ initial, placeholder, onSubmit, onDone }: LinkFormProps) {
     >
       <input autoFocus placeholder={placeholder} value={value} onChange={(e) => setValue(e.target.value)} />
       <button type="submit">Use</button>
-      <button type="button" onClick={onDone}>Cancel</button>
+      <button type="button" onClick={onDone}>
+        Cancel
+      </button>
     </form>
   );
 }

@@ -52,13 +52,38 @@ export function ReportSection({ phase, todos, onSessions }: Props) {
             disabled={!report?.hasEarlier}
             onClick={() => setWeeksAgo((w) => w + 1)}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="m15 5-7 7 7 7" />
             </svg>
           </button>
           <span aria-live="polite">{report ? weekLabel(new Date(report.weekStart * 1000)) : " "}</span>
-          <button className="step" aria-label="Next week" disabled={weeksAgo === 0} onClick={() => setWeeksAgo((w) => w - 1)}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <button
+            className="step"
+            aria-label="Next week"
+            disabled={weeksAgo === 0}
+            onClick={() => setWeeksAgo((w) => w - 1)}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="m9 5 7 7-7 7" />
             </svg>
           </button>
@@ -75,22 +100,32 @@ export function ReportSection({ phase, todos, onSessions }: Props) {
       <fieldset className="chalk-switch views">
         <legend className="visually-hidden">Report view</legend>
         <label>
-          <input type="radio" name="report-view" className="visually-hidden" checked={view === "week"} onChange={() => show("week")} />
+          <input
+            type="radio"
+            name="report-view"
+            className="visually-hidden"
+            checked={view === "week"}
+            onChange={() => show("week")}
+          />
           Week
         </label>
         <label>
-          <input type="radio" name="report-view" className="visually-hidden" checked={view === "trends"} onChange={() => show("trends")} />
+          <input
+            type="radio"
+            name="report-view"
+            className="visually-hidden"
+            checked={view === "trends"}
+            onChange={() => show("trends")}
+          />
           Trends
         </label>
       </fieldset>
 
       {error && <p className="error">{error}</p>}
 
-      {view === "week" ? (
-        report && <WeekView report={report} isThisWeek={weeksAgo === 0} onSessions={onSessions} />
-      ) : (
-        trends && <TrendsView report={trends} />
-      )}
+      {view === "week"
+        ? report && <WeekView report={report} isThisWeek={weeksAgo === 0} onSessions={onSessions} />
+        : trends && <TrendsView report={trends} />}
     </div>
   );
 }

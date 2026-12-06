@@ -41,7 +41,8 @@ export function Heatmap({ firstDay, days }: { firstDay: number; days: number[] }
   const months: { col: number; name: string }[] = [];
   for (let i = 0; i < days.length; i++) {
     const d = dayAt(firstDay, i);
-    if (d.getDate() === 1) months.push({ col: Math.floor(i / 7), name: d.toLocaleDateString(undefined, { month: "short" }) });
+    if (d.getDate() === 1)
+      months.push({ col: Math.floor(i / 7), name: d.toLocaleDateString(undefined, { month: "short" }) });
   }
 
   function onKeyDown(e: KeyboardEvent) {

@@ -86,7 +86,9 @@ export function WeekView({ report, isThisWeek, onSessions }: Props) {
                       </span>
                       {t.targetMinutes > 0 && (
                         <div className="report-bar" aria-hidden="true">
-                          <div style={{ width: `${Math.min(t.minutes / t.targetMinutes, 1) * 100}%`, background: t.color }} />
+                          <div
+                            style={{ width: `${Math.min(t.minutes / t.targetMinutes, 1) * 100}%`, background: t.color }}
+                          />
                         </div>
                       )}
                     </li>
