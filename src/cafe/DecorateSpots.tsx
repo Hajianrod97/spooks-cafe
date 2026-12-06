@@ -44,7 +44,15 @@ export function DecorateSpots({ scene, shop, place, onError }: Props) {
           onPick: () => place(item.id, slot.id).catch(onError),
         };
       });
-    if (holderId) items.push({ key: "empty", label: "Empty this spot", hint: undefined, checked: false, disabled: false, onPick: () => place(holderId, null).catch(onError) });
+    if (holderId)
+      items.push({
+        key: "empty",
+        label: "Empty this spot",
+        hint: undefined,
+        checked: false,
+        disabled: false,
+        onPick: () => place(holderId, null).catch(onError),
+      });
 
     return (
       <div key={slot.id}>
@@ -71,8 +79,8 @@ export function DecorateSpots({ scene, shop, place, onError }: Props) {
                 ? // Grows leftwards, into the room: rightwards it would run off a window under 960 px.
                   { left: box.left + width, top: slot.y + 6, transform: "translateX(-100%)" }
                 : slot.x < SPOOK_X
-                ? { left: box.left + width, top: box.top - 6, transform: "translate(-100%, -100%)" }
-                : { left: box.left, top: box.top - 6, transform: "translateY(-100%)" }
+                  ? { left: box.left + width, top: box.top - 6, transform: "translate(-100%, -100%)" }
+                  : { left: box.left, top: box.top - 6, transform: "translateY(-100%)" }
             }
             onClose={() => setOpen(null)}
           />

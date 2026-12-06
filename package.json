@@ -8,6 +8,9 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "format": "biome format --write",
+    "lint": "biome lint",
+    "test": "vitest run",
     "db:clear-sessions": "sqlite3 \"$HOME/Library/Application Support/Lofi Focus/lofi-focus-dev.db\" \"DELETE FROM sessions; SELECT changes() || ' sessions deleted';\"",
     "db:grant-beans": "sqlite3 \"$HOME/Library/Application Support/Lofi Focus/lofi-focus-dev.db\" \"INSERT INTO bean_ledger (amount, reason) VALUES (1000, 'backfill'); SELECT 'balance: ' || SUM(amount) FROM bean_ledger;\"",
     "release:install": "bash scripts/install-release.sh"
@@ -21,11 +24,13 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@tauri-apps/cli": "^2",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.0.2",
     "typescript": "~6.0.3",
-    "vite": "^8.0.16"
+    "vite": "^8.0.16",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,0 +1,39 @@
+{
+  "model": "opusplan",
+  "permissions": {
+    "deny": [
+      "Bash(*install-release.sh*)",
+      "Bash(*lofi-focus.db*)",
+      "Bash(gh pr merge *)",
+      "Bash(git commit *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
+      "Bash(npm run release:install*)",
+      "Edit(.builder/**)",
+      "Edit(.claude/settings.json)",
+      "Edit(.claude/settings.local.json)",
+      "Edit(~/.claude/settings.json)",
+      "Edit(~/.claude/settings.local.json)",
+      "Edit(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
+      "Edit(~/harness/**)",
+      "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME\"/harness/plugins/builder/hooks/guard-git.sh || exit 2",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "builder@harness": true
+  }
+}

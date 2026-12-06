@@ -36,7 +36,10 @@ function App() {
   useEffect(loadTasks, [loadTasks]);
 
   const call = (cmd: string, args?: Record<string, unknown>) =>
-    invoke(cmd, args).then(() => setError(""), (e) => setError(String(e)));
+    invoke(cmd, args).then(
+      () => setError(""),
+      (e) => setError(String(e)),
+    );
 
   if (!timer) return null;
   const inFocus = timer.phase === "focus";

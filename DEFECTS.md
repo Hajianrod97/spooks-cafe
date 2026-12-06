@@ -28,6 +28,7 @@ Each item: what's wrong, where, and how to see it.
   - *Also possible:* it only controls the first `<video>` on the page (`querySelector`), so an ad's separate video element would play at its own volume; and YouTube's "Stable volume" can change loudness between segments.
 
 ### Accessibility
+- [ ] **The focus-block count in the menu has an `aria-label` on a plain `<span>`** (`.count` in `src/cafe/MenuSection.tsx`). ARIA doesn't allow naming a role-less element, so screen readers may skip "3 focus blocks". Found by Biome's `useAriaPropsSupportedByRole` (currently suppressed). A likely fix is `role="img"` on the span, or hidden text beside the number. Check with VoiceOver in the built app, since it changes what gets announced.
 - [ ] **Task colours fail colour-blind separation on the dark board**: System Design ↔ Job Search ΔE 1.7 for deuteranopia. Charts never rely on colour alone (legends are always named), but the palette itself is undecided. Seeds: `src-tauri/migrations/001_init.sql`.
 
 - [x] **Reflow is iffy** (fixed 2026-10-14). Audited with the preview harness at CSS widths 960, 720, 480, 320 and 240 (a 480 px window at 200% zoom), checking for sideways scroll, overlapping overlay controls, controls past the edge and clipped text. Every real window size was already fine; the real gap was that zoom was off, so text couldn't be enlarged at all. Now:

@@ -66,6 +66,7 @@ export function Chalkboard({ phase, todoBeansLeft, ...menu }: Props) {
         <div className="tabs" role="tablist" aria-label="Chalkboard sections" onKeyDown={onKeyDown}>
           {SECTIONS.map(({ id, label }, i) => (
             <button
+              type="button"
               key={id}
               ref={(el) => {
                 tabs.current[i] = el;

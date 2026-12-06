@@ -59,10 +59,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    invoke<Settings>("get_settings").then((s) => {
-      setSettings(s);
-      setDurations(Object.fromEntries(DURATIONS.map(([k]) => [k, String(s[k])])) as Record<DurationKey, string>);
-    }, (e) => setError(String(e)));
+    invoke<Settings>("get_settings").then(
+      (s) => {
+        setSettings(s);
+        setDurations(Object.fromEntries(DURATIONS.map(([k]) => [k, String(s[k])])) as Record<DurationKey, string>);
+      },
+      (e) => setError(String(e)),
+    );
   }, []);
 
   function save(e: FormEvent) {
@@ -128,7 +131,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   onChange={(e) => setSettings({ ...settings, sceneTime: e.target.value as SceneTime })}
                 >
                   {SCENE_TIMES.map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -141,7 +146,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                       onChange={(e) => setSettings({ ...settings, [key]: Number(e.target.value) })}
                     >
                       {HOURS.map((h) => (
-                        <option key={h} value={h}>{hourLabel(h)}</option>
+                        <option key={h} value={h}>
+                          {hourLabel(h)}
+                        </option>
                       ))}
                     </select>
                   </label>
@@ -173,8 +180,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
         <div className="actions">
           <span className="spacer" />
-          <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="submit" disabled={!settings}>Save</button>
+          <button type="button" onClick={() => dialog.current?.close()}>
+            Cancel
+          </button>
+          <button type="submit" disabled={!settings}>
+            Save
+          </button>
         </div>
       </form>
     </dialog>

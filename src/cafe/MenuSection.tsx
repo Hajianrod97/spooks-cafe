@@ -52,13 +52,24 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
                   {hours(minutes)}
                   {target > 0 && ` / ${hours(target)}`} h
                 </span>
+                {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-label on a plain span may be ignored by screen readers; tracked in DEFECTS.md */}
                 <span className="count" aria-label={`${blocks} focus blocks`}>
                   {blocks}
                   <SpookFace />
                 </span>
               </label>
-              <button className="edit" aria-label={`Edit ${task.name}`} onClick={() => onEdit(task)}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <button type="button" className="edit" aria-label={`Edit ${task.name}`} onClick={() => onEdit(task)}>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
                   <path d="m13.5 6.5 4 4" />
                 </svg>
@@ -74,14 +85,32 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
       </ul>
 
       <footer>
-        <button className="chalk-button" onClick={onAdd}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+        <button type="button" className="chalk-button" onClick={onAdd}>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <path d="M12 5v14M5 12h14" />
           </svg>
           Add item
         </button>
-        <button className="chalk-button" onClick={onSessions}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+        <button type="button" className="chalk-button" onClick={onSessions}>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
           </svg>
           Sessions

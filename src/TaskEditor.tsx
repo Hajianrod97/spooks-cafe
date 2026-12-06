@@ -4,8 +4,16 @@ import type { Task, TaskInput } from "./types";
 import { useModal } from "./useModal";
 
 const PALETTE = [
-  "#E8A87C", "#C38D9E", "#41B3A3", "#8E9AAF", "#F2C14E",
-  "#7FA7C9", "#D96C6C", "#9BC53D", "#B388EB", "#6C757D",
+  "#E8A87C",
+  "#C38D9E",
+  "#41B3A3",
+  "#8E9AAF",
+  "#F2C14E",
+  "#7FA7C9",
+  "#D96C6C",
+  "#9BC53D",
+  "#B388EB",
+  "#6C757D",
 ];
 
 // Inputs hold strings so a field can be empty mid-edit; numbers are parsed on save.
@@ -93,6 +101,7 @@ export function TaskEditor({ task, canArchive, onClose, onSaved }: Props) {
 
         <div className="palette" role="radiogroup" aria-label="Color">
           {PALETTE.map((c) => (
+            // biome-ignore lint/a11y/useSemanticElements: colour swatches drawn as buttons; native radios would need their look rebuilt
             <button
               key={c}
               type="button"
@@ -154,7 +163,9 @@ export function TaskEditor({ task, canArchive, onClose, onSaved }: Props) {
               </button>
             ))}
           <span className="spacer" />
-          <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
+          <button type="button" onClick={() => dialog.current?.close()}>
+            Cancel
+          </button>
           <button type="submit">Save</button>
         </div>
       </form>

@@ -40,7 +40,11 @@ export function PickMenu({ label, items, style, onClose }: Props) {
     return () => {
       document.removeEventListener("pointerdown", away);
       // Only if focus would otherwise be lost, not when the click moved it somewhere on purpose.
-      if (!document.activeElement || document.activeElement === document.body || ref.current?.contains(document.activeElement)) {
+      if (
+        !document.activeElement ||
+        document.activeElement === document.body ||
+        ref.current?.contains(document.activeElement)
+      ) {
         returnTo?.focus();
       }
     };
@@ -63,6 +67,7 @@ export function PickMenu({ label, items, style, onClose }: Props) {
   return (
     <div ref={ref} className="pick-menu" role="menu" aria-label={label} style={style} onKeyDown={onKeyDown}>
       {items.map((item) => (
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked is undefined, so it isn't rendered, on plain menu items
         <button
           key={item.key}
           type="button"
@@ -74,7 +79,9 @@ export function PickMenu({ label, items, style, onClose }: Props) {
             close.current();
           }}
         >
-          <span className="pick-check" aria-hidden="true">{item.checked ? "✓" : ""}</span>
+          <span className="pick-check" aria-hidden="true">
+            {item.checked ? "✓" : ""}
+          </span>
           <span>
             {item.label}
             {item.hint && <span className="pick-hint">{item.hint}</span>}

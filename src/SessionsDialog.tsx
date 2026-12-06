@@ -90,7 +90,9 @@ export function SessionsDialog({ tasks, onClose, onChanged }: Props) {
           </button>
         ))}
         <span className="spacer" />
-        <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+        <button type="button" onClick={() => dialog.current?.close()}>
+          Close
+        </button>
       </div>
     </dialog>
   );
@@ -131,13 +133,17 @@ function SessionRow({ session: s, onEdit, onDelete }: { session: Session; onEdit
             "· partial"
           )}
         </span>
-        <button className="icon" aria-label="Edit session" onClick={onEdit}>✎</button>
+        <button type="button" className="icon" aria-label="Edit session" onClick={onEdit}>
+          ✎
+        </button>
         {confirming ? (
-          <button ref={deleteButton} className="danger" onClick={onDelete}>
+          <button type="button" ref={deleteButton} className="danger" onClick={onDelete}>
             Delete
           </button>
         ) : (
-          <button className="icon" aria-label="Delete session" onClick={() => setConfirming(true)}>🗑</button>
+          <button type="button" className="icon" aria-label="Delete session" onClick={() => setConfirming(true)}>
+            🗑
+          </button>
         )}
       </div>
       {s.note && <div className="note">{s.note}</div>}
@@ -173,7 +179,9 @@ function SessionForm({ session, tasks, onCancel, onSave }: FormProps) {
       <div className="session-line">
         <select value={taskId} onChange={(e) => setTaskId(Number(e.target.value))}>
           {options.map((t) => (
-            <option key={t.id} value={t.id}>{t.name}</option>
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
           ))}
         </select>
         <input type="number" min="1" className="minutes" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
@@ -182,8 +190,12 @@ function SessionForm({ session, tasks, onCancel, onSave }: FormProps) {
       <input placeholder="Note (optional)" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       <div className="actions">
         <span className="spacer" />
-        <button type="button" onClick={onCancel}>Cancel</button>
-        <button type="submit" disabled={!valid}>Save</button>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" disabled={!valid}>
+          Save
+        </button>
       </div>
     </form>
   );

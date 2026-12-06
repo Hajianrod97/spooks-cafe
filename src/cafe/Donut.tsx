@@ -15,7 +15,8 @@ const INNER = 48;
 // A 2px gap of board between slices, measured along the ring's middle.
 const GAP = 2 / ((OUTER + INNER) / 2);
 
-const point = (r: number, angle: number) => `${(C + r * Math.cos(angle)).toFixed(2)} ${(C + r * Math.sin(angle)).toFixed(2)}`;
+const point = (r: number, angle: number) =>
+  `${(C + r * Math.cos(angle)).toFixed(2)} ${(C + r * Math.sin(angle)).toFixed(2)}`;
 
 /** A ring segment from `start` to `end` (radians, 0 = 12 o'clock, clockwise). */
 function arc(start: number, end: number) {
@@ -45,13 +46,28 @@ export function Donut({ slices }: { slices: Slice[] }) {
   const summary = slices.map((s) => `${s.label} ${hours(s.minutes)} h`).join(", ");
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: hover only dims the other slices; every value is also in the chart's aria-label
     <div className="donut-row" onMouseLeave={() => setActive(null)}>
-      <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Time per task: ${summary}`}>
+      <svg
+        width={SIZE}
+        height={SIZE}
+        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        role="img"
+        aria-label={`Time per task: ${summary}`}
+      >
         {arcs.length === 1 ? (
           // A single task is a whole ring; an arc from 0 to 2π would draw nothing.
-          <circle cx={C} cy={C} r={(OUTER + INNER) / 2} fill="none" stroke={arcs[0].color} strokeWidth={OUTER - INNER} />
+          <circle
+            cx={C}
+            cy={C}
+            r={(OUTER + INNER) / 2}
+            fill="none"
+            stroke={arcs[0].color}
+            strokeWidth={OUTER - INNER}
+          />
         ) : (
           arcs.map((a) => (
+            // biome-ignore lint/a11y/noStaticElementInteractions: hover only dims the other slices; every value is also in the chart's aria-label
             <path
               key={a.key}
               // A sliver thinner than the gap keeps a hairline instead of turning inside out.

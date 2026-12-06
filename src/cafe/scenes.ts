@@ -49,7 +49,12 @@ export const SCENES: SceneArt[] = [
     name: "outside",
     label: "the street",
     back: outsideBack,
-    sky: { morning: outsideSkyMorning, afternoon: outsideSkyAfternoon, evening: outsideSkyEvening, night: outsideSkyNight },
+    sky: {
+      morning: outsideSkyMorning,
+      afternoon: outsideSkyAfternoon,
+      evening: outsideSkyEvening,
+      night: outsideSkyNight,
+    },
     poses: OUTSIDE_POSES,
     // The sky is the whole background here, so rain falls everywhere it shows.
     window: { x: 0, y: 0, w: 960, h: 288 },

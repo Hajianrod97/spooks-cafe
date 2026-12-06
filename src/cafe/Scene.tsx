@@ -98,7 +98,16 @@ interface Props {
   onError: (e: unknown) => void;
 }
 
-export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, earned, wear, place }, onShop, onError }: Props) {
+export function Scene({
+  timer,
+  task,
+  onAction,
+  onSettings,
+  music,
+  shop: { shop, earned, wear, place },
+  onShop,
+  onError,
+}: Props) {
   const time = useTimeOfDay(useSettings());
   // Rain and Spook's bobbing would keep the GPU busy in a window nobody can see.
   const visible = useWindowVisible();
@@ -127,7 +136,10 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
   }, [decorating]);
 
   // A saved scene that doesn't exist (yet) falls back to the counter.
-  const index = Math.max(0, SCENES.findIndex((s) => s.name === scene));
+  const index = Math.max(
+    0,
+    SCENES.findIndex((s) => s.name === scene),
+  );
   const prev = SCENES[index - 1];
   const next = SCENES[index + 1];
 
@@ -155,6 +167,7 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
       );
     const decorations = (layer: Slot["layer"]) =>
       SLOTS.filter((s) => s.scene === art.name && s.layer === layer && shop?.placements[s.id]).map((s) => (
+        // biome-ignore lint/style/noNonNullAssertion: the filter above keeps only slots that have a placement
         <Decoration key={s.id} slot={s} itemId={shop!.placements[s.id]} time={time} />
       ));
     return (
@@ -164,6 +177,7 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
           {time === "night" && (
             <div className="rain" style={{ left: win.x, top: win.y, width: win.w, height: win.h }}>
               {Array.from({ length: Math.round(win.w / 14) }, (_, d) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the drops are a fixed run that never reorders, so the index is their identity
                 <i key={d} style={{ left: 8 + d * 14, animationDelay: `${(d * 0.37) % 0.9}s` }} />
               ))}
             </div>
@@ -215,9 +229,7 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
       className={`scene t-${time}${visible ? "" : " paused"}${fit < 1 ? " fitted" : ""}`}
       style={{ "--fit": fit } as CSSProperties}
     >
-      <div className={switched ? "strip animated" : "strip"}>
-        {SCENES.map(panel)}
-      </div>
+      <div className={switched ? "strip animated" : "strip"}>{SCENES.map(panel)}</div>
 
       {/* Everything you can click sits above the scenes, so it stays put while they change.
           With the overlay title bar this also stands in for it: Tauri only drags when the pressed
@@ -236,7 +248,9 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
               <>
                 <div className="caption">Decorating · click a spot</div>
                 <div className="controls">
-                  <button className="chip primary" onClick={() => setDecorating(false)}>Done</button>
+                  <button type="button" className="chip primary" onClick={() => setDecorating(false)}>
+                    Done
+                  </button>
                 </div>
               </>
             ) : (
@@ -244,16 +258,35 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
                 <div className="caption">{caption(timer, task)}</div>
                 <div className="controls">
                   {!inFocus && (
-                    <button className="chip primary" disabled={!task} onClick={() => onAction("start_focus", { taskId: task?.id })}>
+                    <button
+                      type="button"
+                      className="chip primary"
+                      disabled={!task}
+                      onClick={() => onAction("start_focus", { taskId: task?.id })}
+                    >
                       {onBreak ? "Continue focus" : "Start focus"}
                     </button>
                   )}
                   {timer.phase !== "idle" &&
-                    (timer.running
-                      ? <button className="chip" onClick={() => onAction("pause")}>Pause</button>
-                      : <button className="chip" onClick={() => onAction("resume")}>Resume</button>)}
-                  {inFocus && <button className="chip" onClick={() => onAction("discard")}>Discard</button>}
-                  {onBreak && <button className="chip" onClick={() => onAction("skip_break")}>End break</button>}
+                    (timer.running ? (
+                      <button type="button" className="chip" onClick={() => onAction("pause")}>
+                        Pause
+                      </button>
+                    ) : (
+                      <button type="button" className="chip" onClick={() => onAction("resume")}>
+                        Resume
+                      </button>
+                    ))}
+                  {inFocus && (
+                    <button type="button" className="chip" onClick={() => onAction("discard")}>
+                      Discard
+                    </button>
+                  )}
+                  {onBreak && (
+                    <button type="button" className="chip" onClick={() => onAction("skip_break")}>
+                      End break
+                    </button>
+                  )}
                 </div>
               </>
             )}
@@ -288,20 +321,51 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
               onClose={() => setHatMenu(false)}
             />
           )}
-          {decorating && shop && <DecorateSpots scene={SCENES[index].name} shop={shop} place={place} onError={onError} />}
-
+          {decorating && shop && (
+            <DecorateSpots scene={SCENES[index].name} shop={shop} place={place} onError={onError} />
+          )}
         </div>
 
         {prev && (
-          <button className="round scene-arrow left" aria-label={`Go to ${prev.label}`} onClick={() => goTo(prev.name)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <button
+            type="button"
+            className="round scene-arrow left"
+            aria-label={`Go to ${prev.label}`}
+            onClick={() => goTo(prev.name)}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="m15 5-7 7 7 7" />
             </svg>
           </button>
         )}
         {next && (
-          <button className="round scene-arrow right" aria-label={`Go to ${next.label}`} onClick={() => goTo(next.name)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <button
+            type="button"
+            className="round scene-arrow right"
+            aria-label={`Go to ${next.label}`}
+            onClick={() => goTo(next.name)}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="m9 5 7 7-7 7" />
             </svg>
           </button>
@@ -309,7 +373,12 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
 
         {/* Outside the stage, so they stay in the window's corner at any width. */}
         <div className="corner">
-          <button className="shop-button" aria-label={`Shop, ${shop?.balance ?? 0} beans`} onClick={onShop}>
+          <button
+            type="button"
+            className="shop-button"
+            aria-label={`Shop, ${shop?.balance ?? 0} beans`}
+            onClick={onShop}
+          >
             <BeanIcon />
             <span>{shop?.balance ?? "–"}</span>
             {earned && (
@@ -318,8 +387,17 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
               </span>
             )}
           </button>
-          <button className="round settings" aria-label="Settings" onClick={onSettings}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <button type="button" className="round settings" aria-label="Settings" onClick={onSettings}>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="3.2" />
               <circle cx="12" cy="12" r="7" />
               <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
@@ -328,6 +406,7 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
           {/* Last in the Tab order: it sits below ⚙. */}
           {(ownsDecor || decorating) && (
             <button
+              type="button"
               className="round decorate-button"
               aria-label="Decorate the cafe"
               aria-pressed={decorating}
@@ -336,7 +415,17 @@ export function Scene({ timer, task, onAction, onSettings, music, shop: { shop, 
                 setDecorating(!decorating);
               }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M14.5 4.5l5 5-8 8-5-5z" />
                 <path d="M6.5 12.5l-2.5 2.5c-1 1-1 3.5-2 4.5 2 0 4.5-.5 5.5-1.5l2.5-2.5" />
               </svg>

@@ -11,11 +11,10 @@ export function useWeeklyProgress(phase: Phase | undefined) {
   const [progress, setProgress] = useState(new Map<number, TaskProgress>());
 
   const reload = useCallback(() => {
-    invoke<TaskProgress[]>("weekly_progress").then((rows) =>
-      setProgress(new Map(rows.map((r) => [r.taskId, r]))),
-    );
+    invoke<TaskProgress[]>("weekly_progress").then((rows) => setProgress(new Map(rows.map((r) => [r.taskId, r]))));
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: phase only triggers a reload
   useEffect(reload, [phase, reload]);
 
   return { progress, reload };

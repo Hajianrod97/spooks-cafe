@@ -41,7 +41,8 @@ export function Heatmap({ firstDay, days }: { firstDay: number; days: number[] }
   const months: { col: number; name: string }[] = [];
   for (let i = 0; i < days.length; i++) {
     const d = dayAt(firstDay, i);
-    if (d.getDate() === 1) months.push({ col: Math.floor(i / 7), name: d.toLocaleDateString(undefined, { month: "short" }) });
+    if (d.getDate() === 1)
+      months.push({ col: Math.floor(i / 7), name: d.toLocaleDateString(undefined, { month: "short" }) });
   }
 
   function onKeyDown(e: KeyboardEvent) {
@@ -53,9 +54,11 @@ export function Heatmap({ firstDay, days }: { firstDay: number; days: number[] }
 
   return (
     <div className="heatmap">
+      {/* biome-ignore lint/a11y/useSemanticElements: a focusable grid with its own arrow-key handling; a fieldset would add form semantics */}
       <div
         className="heatmap-grid"
         role="group"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: this container is the keyboard stop; onKeyDown moves the picked day
         tabIndex={0}
         aria-label="Focus per day over the last 16 weeks. Arrow keys pick a day."
         onKeyDown={onKeyDown}
@@ -72,7 +75,9 @@ export function Heatmap({ firstDay, days }: { firstDay: number; days: number[] }
             </text>
           ))}
           {days.map((minutes, i) => (
+            // biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the keyboard picks days through the focusable grid
             <rect
+              // biome-ignore lint/suspicious/noArrayIndexKey: the index is the day's fixed position in the grid
               key={i}
               x={LEFT + Math.floor(i / 7) * STEP}
               y={TOP + (i % 7) * STEP}

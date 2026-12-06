@@ -19,12 +19,27 @@
 
 /* One panel per scene, stacked; the active one fades in. The fade is switched on only once
    you've changed scene (see useScene), so launching on a saved scene doesn't fade to it. */
-.strip { position: absolute; inset: 0; }
-.strip > .panel { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
-.strip > .panel.active { opacity: 1; }
-.strip.animated > .panel { transition: opacity 0.6s ease; }
+.strip {
+  position: absolute;
+  inset: 0;
+}
+.strip > .panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.strip > .panel.active {
+  opacity: 1;
+}
+.strip.animated > .panel {
+  transition: opacity 0.6s ease;
+}
 
-.overlay { position: absolute; inset: 0; }
+.overlay {
+  position: absolute;
+  inset: 0;
+}
 /* Narrower than 480 px (zoomed in): the 480-wide view, scaled to fit (see useFit in Scene.tsx). */
 .scene.fitted > .strip,
 .scene.fitted > .overlay {
@@ -69,9 +84,18 @@
   -webkit-mask-size: 960px 340px;
   mask-size: 960px 340px;
 }
-.t-morning .tint { background: rgba(255, 200, 140, 0.14); mix-blend-mode: soft-light; }
-.t-evening .tint { background: rgba(240, 110, 100, 0.22); mix-blend-mode: multiply; }
-.t-night .tint { background: rgba(52, 46, 120, 0.5); mix-blend-mode: multiply; }
+.t-morning .tint {
+  background: rgba(255, 200, 140, 0.14);
+  mix-blend-mode: soft-light;
+}
+.t-evening .tint {
+  background: rgba(240, 110, 100, 0.22);
+  mix-blend-mode: multiply;
+}
+.t-night .tint {
+  background: rgba(52, 46, 120, 0.5);
+  mix-blend-mode: multiply;
+}
 
 /* Positions below are in stage coordinates: the original 480 scene starts at x = 240.
    --spook-drop and --spook-shift (set per scene and pose, see SceneArt.spookDrop and
@@ -98,7 +122,9 @@
   height: 157px;
   animation: bob 3.4s ease-in-out infinite;
 }
-.spook.sleep { animation-duration: 6s; }
+.spook.sleep {
+  animation-duration: 6s;
+}
 
 /* Something Spook holds that also moves by itself: the broom swishes around his upper mitt
    (138, 128 of his 200×210 drawing) while its wrapper bobs with him. */
@@ -110,11 +136,17 @@
   animation: swish 1.2s ease-in-out infinite alternate;
 }
 @keyframes swish {
-  from { transform: rotate(-6deg); }
-  to { transform: rotate(6deg); }
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spook-held { animation: none; }
+  .spook-held {
+    animation: none;
+  }
 }
 
 /* Mochi the ghost cat floats too, slower and lower than Spook; it glows at night like him. */
@@ -124,9 +156,13 @@
   animation: mochi-float 4.8s ease-in-out infinite;
 }
 @keyframes mochi-float {
-  50% { transform: translateY(-3px); }
+  50% {
+    transform: translateY(-3px);
+  }
 }
-.t-night .mochi { filter: drop-shadow(0 0 5px rgba(255, 248, 236, 0.7)); }
+.t-night .mochi {
+  filter: drop-shadow(0 0 5px rgba(255, 248, 236, 0.7));
+}
 
 /* Same box as Spook, but still: a laptop on the table shouldn't float with him. */
 .spook-props {
@@ -145,11 +181,20 @@
   animation: notes-drift 2.6s ease-in-out infinite;
 }
 @keyframes notes-drift {
-  0%, 100% { transform: translateY(2px); opacity: 0.6; }
-  50% { transform: translateY(-8px); opacity: 1; }
+  0%,
+  100% {
+    transform: translateY(2px);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-8px);
+    opacity: 1;
+  }
 }
 @keyframes bob {
-  50% { transform: translateY(-6px); }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 /* Over the TV's screen in room-back.svg. */
@@ -164,7 +209,12 @@
   pointer-events: none;
   background: #4a4590;
 }
-.tv-screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 /* Scanlines and a soft glass sheen, so it reads as an old set rather than a photo. */
 .tv-screen::after {
   content: "";
@@ -174,7 +224,9 @@
     linear-gradient(160deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 45%),
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
 }
-.tv-screen.off img { filter: brightness(0.45) saturate(0.6); }
+.tv-screen.off img {
+  filter: brightness(0.45) saturate(0.6);
+}
 
 /* Under the espresso machine's spout, falling into the cup. */
 .drip {
@@ -196,14 +248,23 @@
   background: #6b4a3a;
   animation: drip 1.4s ease-in infinite;
 }
-.drip i:nth-child(2) { animation-delay: 0.7s; }
+.drip i:nth-child(2) {
+  animation-delay: 0.7s;
+}
 @keyframes drip {
-  0% { transform: translateY(-5px); }
-  70%, 100% { transform: translateY(16px); }
+  0% {
+    transform: translateY(-5px);
+  }
+  70%,
+  100% {
+    transform: translateY(16px);
+  }
 }
 
 /* Positioned over each scene's window opening, inline. */
-.rain { overflow: hidden; }
+.rain {
+  overflow: hidden;
+}
 .rain i {
   position: absolute;
   top: -12px;
@@ -214,7 +275,9 @@
   animation: fall 0.9s linear infinite;
 }
 @keyframes fall {
-  to { transform: translateY(140px); }
+  to {
+    transform: translateY(140px);
+  }
 }
 
 /* Ends at y 96, leaving room above Spook's head for a hat (his head starts at y 120 and bobs up 6).
@@ -243,7 +306,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 400 17px/1.05 Kalam, cursive;
+  font:
+    400 17px / 1.05 Kalam,
+    cursive;
   text-align: center;
   white-space: pre-line;
   color: #f4f1e8;
@@ -252,30 +317,55 @@
 
 /* Neon tube lettering: a pale core with a pink halo, stronger after dark with the odd flicker. */
 .sign-neon {
-  font: 400 19px/1 "Patrick Hand", cursive;
+  font:
+    400 19px / 1 "Patrick Hand",
+    cursive;
   color: #ffe6f1;
-  text-shadow: 0 0 2px #fff, 0 0 6px #f28da8, 0 0 12px #f28da8;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 6px #f28da8,
+    0 0 12px #f28da8;
   margin-bottom: 2px;
 }
 .t-night .sign-neon,
 .t-evening .sign-neon {
-  text-shadow: 0 0 2px #fff, 0 0 8px #f28da8, 0 0 16px #f28da8, 0 0 28px #e2668f;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px #f28da8,
+    0 0 16px #f28da8,
+    0 0 28px #e2668f;
   animation: neon-flicker 7s linear infinite;
 }
 @keyframes neon-flicker {
-  0%, 91%, 93.5%, 96%, 100% { opacity: 1; }
-  92% { opacity: 0.55; }
-  95% { opacity: 0.75; }
+  0%,
+  91%,
+  93.5%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.55;
+  }
+  95% {
+    opacity: 0.75;
+  }
 }
 
 .sign-label {
-  font: 500 12px/1 Fredoka, system-ui, sans-serif;
+  font:
+    500 12px / 1 Fredoka,
+    system-ui,
+    sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #f2c46d;
 }
 .sign-clock {
-  font: 600 32px/1 Fredoka, system-ui, sans-serif;
+  font:
+    600 32px / 1 Fredoka,
+    system-ui,
+    sans-serif;
   color: var(--cream);
   font-variant-numeric: tabular-nums;
 }
@@ -298,11 +388,17 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(30, 27, 60, 0.65);
-  font: 500 14px/1 Fredoka, system-ui, sans-serif;
+  font:
+    500 14px / 1 Fredoka,
+    system-ui,
+    sans-serif;
   color: var(--cream);
   pointer-events: none;
 }
-.scene .controls { display: flex; gap: 10px; }
+.scene .controls {
+  display: flex;
+  gap: 10px;
+}
 
 /* Sticker-style buttons: cream fill, thick ink outline. */
 .scene button {
@@ -312,9 +408,18 @@
   border: 3px solid var(--ink);
   cursor: pointer;
 }
-.scene button:hover { background: #fff; border-color: var(--ink); }
-.scene button:disabled { opacity: 0.55; border-color: var(--ink); }
-.scene button:focus-visible { outline: 2px dashed var(--cream); outline-offset: 2px; }
+.scene button:hover {
+  background: #fff;
+  border-color: var(--ink);
+}
+.scene button:disabled {
+  opacity: 0.55;
+  border-color: var(--ink);
+}
+.scene button:focus-visible {
+  outline: 2px dashed var(--cream);
+  outline-offset: 2px;
+}
 .chip {
   font-weight: 500;
   font-size: 15px;
@@ -322,8 +427,12 @@
   padding: 0 18px;
   border-radius: 999px;
 }
-.chip.primary { background: #f2c46d; }
-.chip.primary:hover { background: #ffd878; }
+.chip.primary {
+  background: #f2c46d;
+}
+.chip.primary:hover {
+  background: #ffd878;
+}
 .round {
   width: 40px;
   height: 40px;
@@ -342,11 +451,19 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
-.scene .scene-arrow.left { left: 10px; }
-.scene .scene-arrow.right { right: 10px; }
-.scene:hover .scene-arrow { opacity: 0.85; }
+.scene .scene-arrow.left {
+  left: 10px;
+}
+.scene .scene-arrow.right {
+  right: 10px;
+}
+.scene:hover .scene-arrow {
+  opacity: 0.85;
+}
 .scene .scene-arrow:hover,
-.scene .scene-arrow:focus-visible { opacity: 1; }
+.scene .scene-arrow:focus-visible {
+  opacity: 1;
+}
 
 /* The bean balance and ⚙ in a row in the window's top-right corner. Decorate hangs under ⚙: a third
    button in the row would reach the sign at the narrowest width. */
@@ -363,7 +480,9 @@
   right: 0;
   top: 48px;
 }
-.scene .decorate-button[aria-pressed="true"] { background: #f2c46d; }
+.scene .decorate-button[aria-pressed="true"] {
+  background: #f2c46d;
+}
 
 /* Shop decorations: positioned inline from their slot. Each gets its own tint, masked to itself
    (the room's tints are masked to the room layers, so they'd miss it). */
@@ -393,7 +512,10 @@
   position: absolute;
   right: 6px;
   top: -4px;
-  font: 600 14px/1 Fredoka, system-ui, sans-serif;
+  font:
+    600 14px / 1 Fredoka,
+    system-ui,
+    sans-serif;
   color: var(--cream);
   text-shadow: 0 1px 2px rgba(30, 27, 60, 0.8);
   pointer-events: none;
@@ -401,18 +523,34 @@
   animation: bean-float 1.6s ease-out;
 }
 @keyframes bean-float {
-  0% { opacity: 0; transform: translateY(4px); }
-  15% { opacity: 1; }
-  70% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-18px); }
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   /* Shown in place for a moment instead of floating. */
-  .shop-earned { animation: bean-blink 1.6s steps(1); }
+  .shop-earned {
+    animation: bean-blink 1.6s steps(1);
+  }
 }
 @keyframes bean-blink {
-  0% { opacity: 1; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 /* Click Spook to change hats: an invisible button over his spot, above the counter or table top. */
@@ -427,8 +565,13 @@
   border-radius: 40%;
   background: transparent;
 }
-.scene .spook-hit:hover { background: transparent; }
-.scene .spook-hit:focus-visible { outline: 2px dashed var(--cream); outline-offset: 2px; }
+.scene .spook-hit:hover {
+  background: transparent;
+}
+.scene .spook-hit:focus-visible {
+  outline: 2px dashed var(--cream);
+  outline-offset: 2px;
+}
 
 /* Decorate mode: each spot in the scene, outlined. */
 .scene .spot {
@@ -439,14 +582,26 @@
   border-radius: 10px;
   background: rgba(255, 248, 236, 0.22);
   color: var(--cream);
-  font: 600 22px/1 Fredoka, system-ui, sans-serif;
+  font:
+    600 22px / 1 Fredoka,
+    system-ui,
+    sans-serif;
   text-shadow: 0 1px 2px rgba(30, 27, 60, 0.6);
   box-shadow: 0 0 0 1px rgba(62, 58, 110, 0.5);
 }
-.scene .spot.filled { background: transparent; }
+.scene .spot.filled {
+  background: transparent;
+}
 .scene .spot:hover,
-.scene .spot[aria-expanded="true"] { background: rgba(255, 248, 236, 0.4); border-style: solid; border-color: var(--cream); }
-.scene .spot:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.scene .spot[aria-expanded="true"] {
+  background: rgba(255, 248, 236, 0.4);
+  border-style: solid;
+  border-color: var(--cream);
+}
+.scene .spot:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
 
 /* A small menu over the scene: Spook's hats, or what stands in a spot. */
 .scene .pick-menu {
@@ -477,7 +632,21 @@
   text-align: left;
 }
 .scene .pick-menu button:hover:not(:disabled),
-.scene .pick-menu button:focus-visible { background: rgba(62, 58, 110, 0.09); outline: none; }
-.scene .pick-menu button:disabled { opacity: 1; cursor: default; }
-.pick-check { width: 16px; text-align: center; flex: none; }
-.pick-hint { display: block; font-size: 12px; opacity: 0.65; }
+.scene .pick-menu button:focus-visible {
+  background: rgba(62, 58, 110, 0.09);
+  outline: none;
+}
+.scene .pick-menu button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.pick-check {
+  width: 16px;
+  text-align: center;
+  flex: none;
+}
+.pick-hint {
+  display: block;
+  font-size: 12px;
+  opacity: 0.65;
+}

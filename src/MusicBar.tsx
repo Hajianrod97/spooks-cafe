@@ -16,9 +16,17 @@ const SOURCES: [MusicSource, string][] = [
 type Call = (cmd: string, args?: Record<string, unknown>) => Promise<boolean>;
 
 const Icon = ({ d, filled = false }: { d: string; filled?: boolean }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
-    fill={filled ? "currentColor" : "none"} stroke={filled ? "none" : "currentColor"}
-    strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill={filled ? "currentColor" : "none"}
+    stroke={filled ? "none" : "currentColor"}
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d={d} />
   </svg>
 );
@@ -54,11 +62,17 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
     <section className="music" aria-label="Music">
       <div className="transport">
         {spotify && (
-          <button className="icon-button" aria-label="Previous track" onClick={() => call("music_skip", { forward: false })}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Previous track"
+            onClick={() => call("music_skip", { forward: false })}
+          >
             <Icon d={PREV} filled />
           </button>
         )}
         <button
+          type="button"
           className="play"
           aria-label={music.playing ? "Pause music" : "Play music"}
           onClick={() => call("set_music_playing", { playing: !music.playing })}
@@ -66,7 +80,12 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
           <Icon d={music.playing ? PAUSE : PLAY} filled />
         </button>
         {spotify && (
-          <button className="icon-button" aria-label="Next track" onClick={() => call("music_skip", { forward: true })}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Next track"
+            onClick={() => call("music_skip", { forward: true })}
+          >
             <Icon d={NEXT} filled />
           </button>
         )}
@@ -77,7 +96,9 @@ export function MusicBar({ music, error, call }: ReturnType<typeof useMusic>) {
       <div className="music-settings">
         <div className="segmented" role="radiogroup" aria-label="Music service">
           {SERVICES.map(([service, label]) => (
+            // biome-ignore lint/a11y/useSemanticElements: a segmented control drawn as buttons; native radios would need their look rebuilt
             <button
+              type="button"
               key={service}
               role="radio"
               aria-checked={music.service === service}
@@ -127,17 +148,29 @@ function YouTubeTrack({ music, call }: { music: MusicSnapshot; call: Call }) {
               onChange={(e) => pickSource(e.target.value as MusicSource)}
             >
               {SOURCES.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
-            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="m6 9 6 6 6-6" />
             </svg>
           </span>
           <span className="track-sub">YouTube · {status(music, "on the TV")}</span>
         </div>
         {music.source === "custom" && music.customUrl && !editingUrl && (
-          <button className="icon-button" aria-label="Change link" onClick={() => setEditingUrl(true)}>
+          <button type="button" className="icon-button" aria-label="Change link" onClick={() => setEditingUrl(true)}>
             <Icon d={EDIT} />
           </button>
         )}
@@ -161,11 +194,13 @@ function SpotifyTrack({ music, call }: { music: MusicSnapshot; call: Call }) {
     <>
       <div className="track">
         <div className="track-text">
-          <span className="track-title" title={title}>{title}</span>
+          <span className="track-title" title={title}>
+            {title}
+          </span>
           <span className="track-sub">Spotify · {status(music, "in Spotify")}</span>
         </div>
         {!editing && (
-          <button className="icon-button" aria-label="Choose playlist" onClick={() => setEditing(true)}>
+          <button type="button" className="icon-button" aria-label="Choose playlist" onClick={() => setEditing(true)}>
             <Icon d={EDIT} />
           </button>
         )}
@@ -201,9 +236,12 @@ function LinkForm({ initial, placeholder, onSubmit, onDone }: LinkFormProps) {
         onSubmit(value).then((ok) => ok && onDone());
       }}
     >
+      {/* biome-ignore lint/a11y/noAutofocus: the field appears when the user asks to enter a link, so focusing it is the point */}
       <input autoFocus placeholder={placeholder} value={value} onChange={(e) => setValue(e.target.value)} />
       <button type="submit">Use</button>
-      <button type="button" onClick={onDone}>Cancel</button>
+      <button type="button" onClick={onDone}>
+        Cancel
+      </button>
     </form>
   );
 }

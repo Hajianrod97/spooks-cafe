@@ -22,7 +22,7 @@ export function useTimer() {
       listen<string>("timer-error", (e) => setTickError(e.payload)),
     ];
     return () => {
-      unlisteners.forEach((p) => p.then((stop) => stop()));
+      for (const p of unlisteners) p.then((stop) => stop());
     };
   }, []);
 

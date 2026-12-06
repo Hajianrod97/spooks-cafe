@@ -105,15 +105,7 @@ Seed tasks (mid-level target roles, 30 h/week total):
 - Launch at login, menu bar only (main window closed); toggle in settings.
 
 ## Build order
-1. ~~YouTube spike (riskiest)~~ — done, see Music
-2. Scaffold, SQLite schema, seed tasks
-3. Timer engine, menu bar, notifications
-4. Task list, progress bars, settings (incl. chime on/off)
-5. Music player
-6. Lofi visuals — the Spook cafe (6a scene, time-of-day sky and tint, tray icon → 6b time-of-day hours in settings, animations paused while hidden → 6c chalkboard menu + dialogs → 6d music bar)
-7. More functionality, asked for by the user (so built by Claude, not practice tickets): 7a to-do list → 7b reporting → 7c cafe shop.
-   - 7b reporting, in the chalkboard's Report section; split 7b-1 Week → 7b-2 Trends (see Reporting).
-   - 7c cafe shop: earn beans from completed focus blocks and ticked to-dos, spend them on hats for Spook and decorations for the scenes (see Cafe shop). Build order: migration 011 → Rust (`shop.rs`, awards in block completion and `set_todo_done`) → art → React → in-app check.
+Moved to `ROADMAP.md`, which tracks each version and feature with its status.
 
 ## Future (to design together)
 Features the user wants next, designed in grilling rounds before building (not practice tickets). Known bugs and rough edges are in DEFECTS.md instead.
