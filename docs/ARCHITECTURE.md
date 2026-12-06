@@ -201,5 +201,6 @@ How Spook's Cafe is put together and why. Read the section you need; the critica
 
 - Rust tests sit next to the code. `db::migrate_to` stops migrations part-way.
 - Report tests backdate the seeded tasks' `created_at`, since the seeds are created "now".
+- **Frontend tests:** Vitest (`npm test`) covers pure functions only, with `*.test.ts` next to the code. It reuses `vite.config.ts`, so SVG imports and `import.meta.glob` work as in the app. There's no jsdom: the hooks are thin IPC wrappers and Rust holds the logic. Biome (`npm run format`, `npm run lint`) covers `src/`, not `src/assets/`; its config and the reasons for any turned-off rule are in `biome.jsonc`.
 - **Preview harness:** bundle real components with Vite (`--configLoader native`) and a mocked `@tauri-apps/api` in a scratch folder.
 - **Headless screenshots** of big SVGs need `--run-all-compositor-stages-before-draw`, or unpainted 256 px tiles show through.
