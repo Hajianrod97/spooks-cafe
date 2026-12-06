@@ -15,11 +15,7 @@
       "Edit(~/.claude/settings.json)",
       "Edit(~/.claude/settings.local.json)",
       "Edit(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
-      "Edit(~/harness/global/**)",
-      "Edit(~/harness/lib/**)",
-      "Edit(~/harness/plugins/builder/githooks/**)",
-      "Edit(~/harness/plugins/builder/hooks/**)",
-      "Edit(~/harness/plugins/builder/templates/**)",
+      "Edit(~/harness/**)",
       "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)"
     ]
   },
@@ -36,5 +32,8 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "builder@harness": true
   }
 }
