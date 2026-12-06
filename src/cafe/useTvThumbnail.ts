@@ -3,8 +3,9 @@ import { invoke } from "@tauri-apps/api/core";
 import type { MusicSnapshot } from "../types";
 
 /**
- * The current YouTube station's artwork for the TV, or null (Spotify, offline, no station).
- * Rust fetches it, so it's asked for only when the station changes, not on every music event.
+ * The artwork for the TV, or null (offline, no station, no track).
+ * YouTube: Rust fetches it, so it's asked for only when the station changes, not on every music event.
+ * Spotify: the track's album art already arrives in the music snapshot, so there's nothing to fetch.
  */
 export function useTvThumbnail(music: MusicSnapshot | null) {
   const [thumbnail, setThumbnail] = useState<string | null>(null);
@@ -24,5 +25,5 @@ export function useTvThumbnail(music: MusicSnapshot | null) {
     };
   }, [station]);
 
-  return thumbnail;
+  return music?.service === "spotify" ? music.artworkUrl : thumbnail;
 }

@@ -82,6 +82,8 @@ export interface MusicSnapshot {
   playing: boolean;
   /** "Track — Artist", Spotify only. */
   nowPlaying: string | null;
+  /** The track's album art, Spotify only. Rust only sends `https://i.scdn.co/` URLs. */
+  artworkUrl: string | null;
 }
 
 export interface Todo {
