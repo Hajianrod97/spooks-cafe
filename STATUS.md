@@ -14,7 +14,7 @@ None. Every feature is `verified` or `done` in `ROADMAP.md`.
 
 1. Decide whether the tables' idle pose (Spook resting his cheeks on his mitts, 6f) stays or changes. It was on trial.
 2. Pick the next Future feature from `ROADMAP.md` (decorating, Spook's poses, sound effects) and design it in a grilling round before any plan.
-3. Optional hardening logged in `DEFECTS.md` → Tooling and hardening: set a content security policy (`csp` is `null`). Rust formatting is fixed: `cargo fmt --check` is in `CLAUDE.md` → Commands.
+3. Optional hardening logged in `DEFECTS.md` → Tooling and hardening: tighten the content security policy (`base-uri`, `form-action`, a stricter test). The CSP itself is set (fix/csp-hardening) and Rust formatting is fixed.
 
 ## Blockers
 
