@@ -34,6 +34,7 @@ Tauri 2 · Rust · React + TypeScript (Vite) · SQLite via rusqlite. The shell i
 - Every Spook-following `top` / `left` in `cafe.css` must add `--spook-drop` / `--spook-shift`.
 - Shop ids in `src-tauri/src/shop.rs` must match `src/cafe/shop.ts`. The outside lettering must match `AFRAME` in the cafe builder.
 - Charts never rely on color alone, because task colors fail color-blind separation.
+- The CSP in `tauri.conf.json` applies to built apps only; `tauri dev` loads the Vite server, so a blocked resource shows up only in a build. A new remote image host must be added to `img-src` (and checked in a build).
 - In dev, notification and Automation permissions show up under Terminal or VS Code. Test permissions in the built app.
 
 ## Project conventions
