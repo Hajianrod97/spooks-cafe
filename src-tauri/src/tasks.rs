@@ -168,7 +168,6 @@ pub fn active_tasks(conn: &Connection) -> Result<Vec<Task>> {
     Ok(tasks)
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;

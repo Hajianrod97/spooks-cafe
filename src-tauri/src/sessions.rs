@@ -38,10 +38,7 @@ impl SessionEdit {
             return Err(Error::InvalidInput("duration must be between 1 minute and 24 hours"));
         }
         // One line, trimmed; an empty note is stored as NULL.
-        self.note = self
-            .note
-            .map(|n| n.split_whitespace().collect::<Vec<_>>().join(" "))
-            .filter(|n| !n.is_empty());
+        self.note = self.note.map(|n| n.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|n| !n.is_empty());
         if self.note.as_ref().is_some_and(|n| n.chars().count() > NOTE_MAX_CHARS) {
             return Err(Error::InvalidInput("note is too long (200 characters max)"));
         }
@@ -97,13 +94,8 @@ pub fn delete_session(db: State<Db>, id: i64) -> Result<()> {
 }
 
 fn sessions_between(conn: &Connection, start: i64, end: i64) -> Result<Vec<Session>> {
-    let sql = format!(
-        "{SELECT} WHERE s.started_at >= ?1 AND s.started_at < ?2 ORDER BY s.started_at DESC, s.id DESC"
-    );
-    let rows = conn
-        .prepare(&sql)?
-        .query_map([start, end], from_row)?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let sql = format!("{SELECT} WHERE s.started_at >= ?1 AND s.started_at < ?2 ORDER BY s.started_at DESC, s.id DESC");
+    let rows = conn.prepare(&sql)?.query_map([start, end], from_row)?.collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows)
 }
 

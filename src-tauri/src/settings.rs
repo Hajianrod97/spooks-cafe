@@ -85,12 +85,8 @@ pub fn get_settings(app: AppHandle) -> Result<Settings> {
 /// Emits `settings` so the scene picks up time-of-day changes without a reload.
 #[tauri::command]
 pub fn update_settings(app: AppHandle, settings: Settings) -> Result<Settings> {
-    let durations = [
-        settings.focus_minutes,
-        settings.short_break_minutes,
-        settings.long_break_minutes,
-        settings.long_break_every,
-    ];
+    let durations =
+        [settings.focus_minutes, settings.short_break_minutes, settings.long_break_minutes, settings.long_break_every];
     if durations.iter().any(|&n| n < 1) {
         return Err(Error::InvalidInput("durations and the long-break interval must be at least 1"));
     }
@@ -122,8 +118,7 @@ pub fn apply_saved(app: &AppHandle) -> Result<()> {
 pub fn chime_enabled(app: &AppHandle) -> bool {
     let db = app.state::<Db>();
     let conn = db.0.lock().unwrap();
-    conn.query_row("SELECT chime FROM settings WHERE id = 1", [], |row| row.get(0))
-        .unwrap_or(true)
+    conn.query_row("SELECT chime FROM settings WHERE id = 1", [], |row| row.get(0)).unwrap_or(true)
 }
 
 fn apply_window(app: &AppHandle, always_on_top: bool) {

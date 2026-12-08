@@ -47,17 +47,17 @@ Statuses marked *(inferred)* were reconstructed during adoption on 2026-12-03. C
 - [x] 6c Chalkboard menu and dialogs. `done`
 - [x] 6d Music bar. `done` *(inferred: notes say "done" but not verified or committed)*
 - [x] 6e Rename to Spook's Cafe, sign, drip, TV thumbnail. `done`
-- [ ] 6f Scenes: crossfading panels, per-scene poses, table props. `built` *(inferred)*. The tables' idle pose is on trial.
-- [ ] 6g Outside scene. `built` *(inferred)*
-- [ ] 6h Mochi the ghost cat. `built` *(inferred)*
+- [ ] 6f Scenes: crossfading panels, per-scene poses, table props. `verified`. The tables' idle pose is on trial.
+- [ ] 6g Outside scene. `verified`
+- [ ] 6h Mochi the ghost cat. `verified`
 
 ## v0.7: More functionality (asked for by the user)
 
-- [ ] 7a To-do list and tabbed chalkboard. `built` *(inferred)*
-- [ ] 7b-1 Report: Week. `built` *(inferred)*
-- [ ] 7b-2 Report: Trends. `built` *(inferred)*
-- [ ] 7c Cafe shop: beans, hats, decorations. `built` *(inferred)*
-- [ ] 7d Spotify artwork on the TV. `built`. Branch `feat/spotify-tv-artwork`.
+- [ ] 7a To-do list and tabbed chalkboard. `verified`
+- [ ] 7b-1 Report: Week. `verified`
+- [ ] 7b-2 Report: Trends. `verified`
+- [ ] 7c Cafe shop: beans, hats, decorations. `verified`
+- [x] 7d Spotify artwork on the TV. `done`. Branch `feat/spotify-tv-artwork` (PR #2, merged).
 
 ## Next versions (designed with the user first)
 
@@ -71,7 +71,7 @@ From `SPEC.md` → Future:
 
 ## Chores
 
-- Frontend checks: Biome (format and lint) and Vitest (`timeOfDay`, `mochiArt`, hat art coverage): `built`. Branch `chore/biome-vitest`.
+- Frontend checks: Biome (format and lint) and Vitest (`timeOfDay`, `mochiArt`, hat art coverage): `done`. Branch `chore/biome-vitest` (PR #1, merged).
 
 ## Practice tickets (user)
 

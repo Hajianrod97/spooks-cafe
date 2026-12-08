@@ -295,7 +295,11 @@ mod tests {
         assert_eq!(report.days.len(), 15 * 7 + 4);
         let n = report.days.len();
         assert_eq!(&report.days[n - 4..], [35, 0, 50, 0]);
-        assert_eq!(report.focus_streak, Streak { current: 1, longest: 1 }, "Wednesday counts while Thursday is still open");
+        assert_eq!(
+            report.focus_streak,
+            Streak { current: 1, longest: 1 },
+            "Wednesday counts while Thursday is still open"
+        );
 
         let i = &report.insights;
         assert_eq!(i.best_weekday, Some(2), "Wednesday's 50 beats Monday's 35");
@@ -307,8 +311,11 @@ mod tests {
     #[test]
     fn task_trends_have_eight_weeks_with_their_targets() {
         let conn = conn();
-        conn.execute("INSERT INTO sessions (task_id, started_at, duration_minutes, completed) VALUES (1, ?1, 25, 1)", [at(7, 9)])
-            .unwrap();
+        conn.execute(
+            "INSERT INTO sessions (task_id, started_at, duration_minutes, completed) VALUES (1, ?1, 25, 1)",
+            [at(7, 9)],
+        )
+        .unwrap();
         let now = Local.with_ymd_and_hms(2026, 10, 8, 12, 0, 0).unwrap();
         let tasks = task_trends(&conn, now).unwrap();
         assert_eq!(tasks.len(), 7, "the seven seeded tasks");

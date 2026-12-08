@@ -167,7 +167,8 @@ fn on_menu(app: &AppHandle, id: &str) {
         "music" | "next-track" => {
             let (app, toggle) = (app.clone(), id == "music");
             std::thread::spawn(move || {
-                let result = if toggle { crate::music::toggle(&app).map(|_| ()) } else { crate::music::skip(&app, true) };
+                let result =
+                    if toggle { crate::music::toggle(&app).map(|_| ()) } else { crate::music::skip(&app, true) };
                 if let Err(e) = result {
                     let _ = app.emit("music-error", e.to_string());
                 }

@@ -134,11 +134,10 @@ fn credit(conn: &Connection, amount: i64, reason: &str, reference: &str, at: Opt
 }
 
 fn todos_paid_since(conn: &Connection, today: i64) -> Result<i64> {
-    let paid = conn.query_row(
-        "SELECT COUNT(*) FROM bean_ledger WHERE reason = 'todo' AND at >= ?1",
-        [today],
-        |row| row.get(0),
-    )?;
+    let paid =
+        conn.query_row("SELECT COUNT(*) FROM bean_ledger WHERE reason = 'todo' AND at >= ?1", [today], |row| {
+            row.get(0)
+        })?;
     Ok(paid)
 }
 
@@ -237,10 +236,8 @@ fn place(conn: &Connection, id: &str, slot: Option<&str>) -> Result<()> {
         if slot.kind != item.kind {
             return Err(Error::InvalidInput("that doesn't fit there"));
         }
-        let taken = tx
-            .query_row("SELECT 1 FROM placements WHERE slot_id = ?1", [slot.id], |_| Ok(()))
-            .optional()?
-            .is_some();
+        let taken =
+            tx.query_row("SELECT 1 FROM placements WHERE slot_id = ?1", [slot.id], |_| Ok(())).optional()?.is_some();
         if taken {
             return Err(Error::InvalidInput("that spot is taken"));
         }
