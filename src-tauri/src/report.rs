@@ -80,7 +80,8 @@ pub(crate) fn update_week_target(conn: &Connection, task_id: i64) -> Result<()> 
 
 fn week_report(conn: &Connection, (start, end): (DateTime<Local>, DateTime<Local>)) -> Result<WeekReport> {
     let (s, e) = (start.timestamp(), end.timestamp());
-    let has_earlier = conn.query_row("SELECT EXISTS (SELECT 1 FROM sessions WHERE started_at < ?1)", [s], |r| r.get(0))?;
+    let has_earlier =
+        conn.query_row("SELECT EXISTS (SELECT 1 FROM sessions WHERE started_at < ?1)", [s], |r| r.get(0))?;
     let todos_done = conn.query_row(
         "SELECT COUNT(*) FROM todo_ticks k JOIN todos d ON d.id = k.todo_id
          WHERE d.daily = 0 AND k.done_at >= ?1 AND k.done_at < ?2",
@@ -135,7 +136,8 @@ fn daily_weeks(conn: &Connection, start: DateTime<Local>, end: i64) -> Result<Ve
          WHERE daily = 1 AND created_at < ?2 AND (deleted_at IS NULL OR deleted_at >= ?1)
          ORDER BY id",
     )?;
-    let mut ticks = conn.prepare("SELECT done_at FROM todo_ticks WHERE todo_id = ?1 AND done_at >= ?2 AND done_at < ?3")?;
+    let mut ticks =
+        conn.prepare("SELECT done_at FROM todo_ticks WHERE todo_id = ?1 AND done_at >= ?2 AND done_at < ?3")?;
     let todos = stmt
         .query_map([start.timestamp(), end], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -201,8 +203,11 @@ mod tests {
         let conn = conn();
         conn.execute("UPDATE tasks SET archived = 1 WHERE id IN (1, 2)", []).unwrap();
         conn.execute("UPDATE tasks SET created_at = ?1 WHERE id = 3", [at(20, 0)]).unwrap();
-        conn.execute("INSERT INTO sessions (task_id, started_at, duration_minutes, completed) VALUES (1, ?1, 25, 1)", [at(6, 9)])
-            .unwrap();
+        conn.execute(
+            "INSERT INTO sessions (task_id, started_at, duration_minutes, completed) VALUES (1, ?1, 25, 1)",
+            [at(6, 9)],
+        )
+        .unwrap();
         let ids: Vec<i64> = week_report(&conn, week()).unwrap().tasks.iter().map(|t| t.task_id).collect();
         assert!(ids.contains(&1) && !ids.contains(&2) && !ids.contains(&3));
     }
@@ -235,8 +240,12 @@ mod tests {
         conn.execute("UPDATE tasks SET weekly_target_minutes = 60 WHERE id = 1", []).unwrap();
         record_week_targets(&conn, this_week).unwrap();
         let target = |conn: &Connection| -> i64 {
-            conn.query_row("SELECT target_minutes FROM week_targets WHERE task_id = 1 AND week_start = ?1", [this_week], |r| r.get(0))
-                .unwrap()
+            conn.query_row(
+                "SELECT target_minutes FROM week_targets WHERE task_id = 1 AND week_start = ?1",
+                [this_week],
+                |r| r.get(0),
+            )
+            .unwrap()
         };
         assert_eq!(target(&conn), 480, "a second look doesn't overwrite");
         update_week_target(&conn, 1).unwrap();

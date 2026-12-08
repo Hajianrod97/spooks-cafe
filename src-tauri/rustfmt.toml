@@ -1,0 +1,4 @@
+# The crate was written in this style (one-line struct literals and short ifs, up to 120 columns),
+# which rustfmt's defaults (100 columns, default heuristics) would break up.
+max_width = 120
+use_small_heuristics = "Max"

@@ -75,10 +75,8 @@ pub fn set_todo_done(app: AppHandle, id: i64, done: bool) -> Result<Vec<Todo>> {
 #[tauri::command]
 pub fn delete_todo(db: State<Db>, id: i64) -> Result<Vec<Todo>> {
     let conn = db.0.lock().unwrap();
-    let hidden = conn.execute(
-        "UPDATE todos SET deleted_at = unixepoch() WHERE id = ?1 AND deleted_at IS NULL",
-        [id],
-    )?;
+    let hidden =
+        conn.execute("UPDATE todos SET deleted_at = unixepoch() WHERE id = ?1 AND deleted_at IS NULL", [id])?;
     if hidden == 0 {
         return Err(Error::InvalidInput("to-do not found"));
     }

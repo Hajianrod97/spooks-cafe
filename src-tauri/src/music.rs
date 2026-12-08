@@ -244,9 +244,8 @@ pub async fn set_music_source(app: AppHandle, source: Source, custom_url: Option
     let custom_url = custom_url.map(|u| youtube::normalize_url(&u)).transpose()?;
     change(&app, |m| {
         if source == Source::Custom {
-            m.custom_url = Some(
-                custom_url.or(m.custom_url.take()).ok_or(Error::InvalidInput("paste a YouTube link for Custom"))?,
-            );
+            m.custom_url =
+                Some(custom_url.or(m.custom_url.take()).ok_or(Error::InvalidInput("paste a YouTube link for Custom"))?);
         }
         m.source = source;
         Ok(())

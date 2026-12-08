@@ -252,12 +252,22 @@ mod tests {
     fn normalizes_youtube_links() {
         let n = |s| normalize_url(s).unwrap();
         assert_eq!(n("https://youtu.be/jfKfPfyJRdk"), "https://www.youtube.com/watch?v=jfKfPfyJRdk");
-        assert_eq!(n(" https://www.youtube.com/watch?v=abc&t=42s&list=PL1 "), "https://www.youtube.com/watch?v=abc&list=PL1");
+        assert_eq!(
+            n(" https://www.youtube.com/watch?v=abc&t=42s&list=PL1 "),
+            "https://www.youtube.com/watch?v=abc&list=PL1"
+        );
         assert_eq!(n("https://youtube.com/playlist?list=PL1"), "https://www.youtube.com/watch?list=PL1");
         assert_eq!(n("https://m.youtube.com/@LofiGirl/live"), "https://www.youtube.com/@LofiGirl/live");
         assert_eq!(n("https://www.youtube.com/live/jfKfPfyJRdk?si=x"), "https://www.youtube.com/watch?v=jfKfPfyJRdk");
         assert_eq!(n("https://youtube.com/shorts/abc123"), "https://www.youtube.com/watch?v=abc123");
-        for bad in ["not a url", "https://vimeo.com/1", "https://www.youtube.com/", "javascript:alert(1)", "https://youtu.be/", "https://www.youtube.com/live/"] {
+        for bad in [
+            "not a url",
+            "https://vimeo.com/1",
+            "https://www.youtube.com/",
+            "javascript:alert(1)",
+            "https://youtu.be/",
+            "https://www.youtube.com/live/",
+        ] {
             assert!(normalize_url(bad).is_err(), "{bad}");
         }
     }
