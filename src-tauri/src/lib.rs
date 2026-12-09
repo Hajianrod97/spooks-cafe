@@ -13,20 +13,33 @@ mod shop;
 mod tasks;
 mod timer;
 mod todos;
+// A phone has no menu bar, so it gets a stand-in with the same surface (see tray_mobile.rs).
+#[cfg(desktop)]
+mod tray;
+#[cfg(mobile)]
+#[path = "tray_mobile.rs"]
 mod tray;
 
-use tauri::{AppHandle, Emitter, Manager, RunEvent, WindowEvent};
+#[cfg(desktop)]
+use tauri::{AppHandle, Emitter, WindowEvent};
+use tauri::{Manager, RunEvent};
+#[cfg(desktop)]
 use tauri_plugin_window_state::StateFlags;
 
 pub const MAIN_WINDOW: &str = "main";
 
+// The three window helpers below hide and show the window from the menu bar, which a phone
+// doesn't have: Android shows the one window itself and reports visibility to the page.
+
 /// Tells the page whether its window is on screen, so the scene can stop animating while
 /// hidden. `show_main_window` and the close handler are the only places it's shown or hidden.
+#[cfg(desktop)]
 fn announce_visible(app: &AppHandle, visible: bool) {
     let _ = app.emit_to(MAIN_WINDOW, "window-visible", visible);
 }
 
 /// Menu-bar-only while the window is hidden; a regular app (Dock icon, ⌘-Tab) while it's open.
+#[cfg(desktop)]
 fn set_dock_visible(app: &AppHandle, visible: bool) {
     #[cfg(target_os = "macos")]
     {
@@ -35,6 +48,7 @@ fn set_dock_visible(app: &AppHandle, visible: bool) {
     }
 }
 
+#[cfg(desktop)]
 pub fn show_main_window(app: &AppHandle) {
     let Some(window) = app.get_webview_window(MAIN_WINDOW) else {
         return;
@@ -48,9 +62,13 @@ pub fn show_main_window(app: &AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_notification::init())
+    let builder =
+        tauri::Builder::default().plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_notification::init());
+
+    // The login item, remembered window geometry and close-to-hide are desktop ideas: on a phone
+    // the OS owns the one window.
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![settings::HIDDEN_ARG]),
@@ -63,6 +81,19 @@ pub fn run() {
                 .with_filter(|label| label == MAIN_WINDOW)
                 .build(),
         )
+        // Closing the window only hides it; the timer keeps running in the menu bar.
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == MAIN_WINDOW {
+                    api.prevent_close();
+                    let _ = window.hide();
+                    set_dock_visible(window.app_handle(), false);
+                    announce_visible(window.app_handle(), false);
+                }
+            }
+        });
+
+    builder
         .setup(|app| {
             let db = db::open(app.handle())?;
             let timer = timer::restore(&db)?;
@@ -74,24 +105,17 @@ pub fn run() {
             timer::spawn_ticker(app.handle().clone());
             music::spawn_watcher(app.handle().clone());
             settings::apply_saved(app.handle())?;
-            // The window starts hidden (tauri.conf.json), so a login launch never flashes it.
-            if std::env::args().any(|a| a == settings::HIDDEN_ARG) {
-                set_dock_visible(app.handle(), false);
-            } else {
-                show_main_window(app.handle());
-            }
-            Ok(())
-        })
-        // Closing the window only hides it; the timer keeps running in the menu bar.
-        .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == MAIN_WINDOW {
-                    api.prevent_close();
-                    let _ = window.hide();
-                    set_dock_visible(window.app_handle(), false);
-                    announce_visible(window.app_handle(), false);
+            // The desktop window starts hidden (tauri.conf.json), so a login launch never flashes
+            // it. The phone's window is visible from the start (tauri.android.conf.json).
+            #[cfg(desktop)]
+            {
+                if std::env::args().any(|a| a == settings::HIDDEN_ARG) {
+                    set_dock_visible(app.handle(), false);
+                } else {
+                    show_main_window(app.handle());
                 }
             }
+            Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             tasks::list_tasks,

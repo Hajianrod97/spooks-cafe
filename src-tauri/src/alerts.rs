@@ -1,9 +1,12 @@
+#[cfg(desktop)]
 use std::process::Command;
 
 use tauri::AppHandle;
 use tauri_plugin_notification::NotificationExt;
 
+#[cfg(desktop)]
 const CHIME: &str = "/System/Library/Sounds/Glass.aiff";
+#[cfg(desktop)]
 const CHIME_VOLUME: &str = "0.5";
 
 /// What the user is told when a phase ends on its own.
@@ -25,12 +28,17 @@ pub fn fire(app: &AppHandle, alert: Alert) {
     if let Err(e) = app.notification().builder().title(title).body(body).show() {
         eprintln!("notification failed: {e}");
     }
-    if crate::settings::chime_enabled(app) {
-        chime();
+    // `afplay` and Glass.aiff are macOS's; the phone's sound comes with its alert channel (8b).
+    #[cfg(desktop)]
+    {
+        if crate::settings::chime_enabled(app) {
+            chime();
+        }
     }
 }
 
 /// Plays through `afplay` (ships with macOS) on its own thread, which also reaps the process.
+#[cfg(desktop)]
 fn chime() {
     std::thread::spawn(|| match Command::new("afplay").args(["-v", CHIME_VOLUME, CHIME]).status() {
         Ok(status) if !status.success() => eprintln!("chime failed: afplay {status}"),

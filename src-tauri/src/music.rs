@@ -197,6 +197,8 @@ pub fn set_playing(app: &AppHandle, playing: bool) -> Result<MusicSnapshot> {
     })
 }
 
+/// Only the menu bar toggles playback without the page.
+#[cfg(desktop)]
 pub fn toggle(app: &AppHandle) -> Result<MusicSnapshot> {
     set_playing(app, !current(app).playing)
 }

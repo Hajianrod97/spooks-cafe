@@ -1,12 +1,14 @@
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
+#[cfg(desktop)]
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::db::Db;
 use crate::error::{Error, Result};
 
 /// Passed by the login item, so a launch at login starts in the menu bar only.
+#[cfg(desktop)]
 pub const HIDDEN_ARG: &str = "--hidden";
 
 /// Which time of day the cafe scene shows: the clock's, or one pinned in settings.
@@ -76,8 +78,13 @@ fn validate_day_starts(s: &Settings) -> Result<()> {
 
 #[tauri::command]
 pub fn get_settings(app: AppHandle) -> Result<Settings> {
+    // Only desktop has a login item; on a phone the field stays `false` from `load`.
+    #[cfg_attr(mobile, allow(unused_mut))]
     let mut settings = load(&app.state::<Db>().0.lock().unwrap())?;
-    settings.launch_at_login = app.autolaunch().is_enabled()?;
+    #[cfg(desktop)]
+    {
+        settings.launch_at_login = app.autolaunch().is_enabled()?;
+    }
     Ok(settings)
 }
 
@@ -94,12 +101,15 @@ pub fn update_settings(app: AppHandle, settings: Settings) -> Result<Settings> {
     save(&app.state::<Db>().0.lock().unwrap(), &settings)?;
 
     apply_window(&app, settings.always_on_top);
-    let autolaunch = app.autolaunch();
-    if settings.launch_at_login != autolaunch.is_enabled()? {
-        if settings.launch_at_login {
-            autolaunch.enable()?;
-        } else {
-            autolaunch.disable()?;
+    #[cfg(desktop)]
+    {
+        let autolaunch = app.autolaunch();
+        if settings.launch_at_login != autolaunch.is_enabled()? {
+            if settings.launch_at_login {
+                autolaunch.enable()?;
+            } else {
+                autolaunch.disable()?;
+            }
         }
     }
     let saved = get_settings(app.clone())?;
@@ -115,16 +125,23 @@ pub fn apply_saved(app: &AppHandle) -> Result<()> {
 }
 
 /// Missing or unreadable settings fall back to playing it, the default.
+#[cfg(desktop)]
 pub fn chime_enabled(app: &AppHandle) -> bool {
     let db = app.state::<Db>();
     let conn = db.0.lock().unwrap();
     conn.query_row("SELECT chime FROM settings WHERE id = 1", [], |row| row.get(0)).unwrap_or(true)
 }
 
+/// A phone has no stacking order to pick, so there it does nothing.
 fn apply_window(app: &AppHandle, always_on_top: bool) {
-    if let Some(window) = app.get_webview_window(crate::MAIN_WINDOW) {
-        let _ = window.set_always_on_top(always_on_top);
+    #[cfg(desktop)]
+    {
+        if let Some(window) = app.get_webview_window(crate::MAIN_WINDOW) {
+            let _ = window.set_always_on_top(always_on_top);
+        }
     }
+    #[cfg(mobile)]
+    let _ = (app, always_on_top);
 }
 
 fn load(conn: &Connection) -> Result<Settings> {
