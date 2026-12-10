@@ -3,11 +3,16 @@ import { onBackButtonPress } from "@tauri-apps/api/app";
 import { createBackStack } from "./backStack";
 import { IS_MOBILE } from "./platform";
 
+// Logged rather than thrown: a failure here (a permission or plugin change after an upgrade)
+// would otherwise leave back silently doing nothing.
+const reportFailure = (e: unknown) => console.error("Android back button listener failed:", e);
+
 // Registration is async; stopping waits for it, so an unregister never races its own register.
 const backStack = createBackStack((onBack) => {
   const listener = onBackButtonPress(onBack);
+  listener.catch(reportFailure);
   return () => {
-    listener.then((l) => l.unregister());
+    listener.then((l) => l.unregister()).catch(reportFailure);
   };
 });
 

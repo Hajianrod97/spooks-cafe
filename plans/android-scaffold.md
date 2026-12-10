@@ -97,6 +97,13 @@ No `[tests]` regression step: the behaviors at risk above are platform shell cod
    - **Tests:** none new: config and wording.
    - **Check:** builder gate; with the dev server running, the same probe returns 403 for `/.claude/settings.local.json` and still 200 for the app page (`/`), and the phone still loads the cafe.
 
+9. **Third-review fixes: music watcher on mobile, keystores in git, back listener errors** (added after the third review).
+   - F-1 (feature, nit after checking; the reviewer's "fresh database defaults to Spotify" was wrong, the default is YouTube): `music::spawn_watcher` returns at once on mobile (`if cfg!(mobile) { return; }`), so a phone whose saved service is Spotify (the user's, switched before step 4 hid the music bar) stops starting a doomed `osascript` every 3 s. `cfg!` keeps the code compiled, so the Android build has no dead-code warnings.
+   - S-1 (security, nit, verified with `git check-ignore`): `src-tauri/gen/android/.gitignore` adds `*.jks` and `*.keystore`, matching the `fs.deny` list, so a keystore saved in the folder in 8c can't be committed.
+   - F-2 (feature, nit): `useBackClose` logs a failed `onBackButtonPress` registration or unregistration (`console.error`) instead of leaving an unhandled rejection, so a regression after an upgrade isn't silent.
+   - **Tests:** none new: a platform early return, ignore patterns, and error logging, none reachable from the Vitest suite.
+   - **Check:** builder gate; `cargo fmt --check`; Android debug build with no Rust warnings; `git check-ignore` now reports both keystore paths ignored; on the phone, back still closes Settings and then backgrounds the app.
+
 ## Dependencies
 
 None. No npm or cargo packages are added. Toolchain only, outside the repo: Android Studio (with SDK, Platform-Tools, NDK and its bundled JDK), installed by the user; the `aarch64-linux-android` Rust target.

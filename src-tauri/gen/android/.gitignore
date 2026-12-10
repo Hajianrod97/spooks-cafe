@@ -15,6 +15,9 @@ build
 local.properties
 key.properties
 keystore.properties
+# Release keystores (8c): never commit signing keys. Also kept off the dev server (vite.config.ts).
+*.jks
+*.keystore
 
 /.tauri
 /tauri.settings.gradle
