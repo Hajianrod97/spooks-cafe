@@ -8,6 +8,7 @@
 - Rust: `tray` gets a mobile stub with the same `create` / `update` / `refresh` / `TrayState` surface, so no call site changes. No commands are added or removed.
 - Frontend: `src/platform.ts` exports `IS_MOBILE` (from `import.meta.env.TAURI_ENV_PLATFORM`, which the Tauri CLI sets for `beforeDevCommand` / `beforeBuildCommand`; `vite.config.ts` gains `envPrefix: ["VITE_", "TAURI_ENV_"]`). New `src/backStack.ts` and a `useBackClose` hook.
 - New commands in `CLAUDE.md` → Commands: `npm run tauri android dev` (phone over USB) and `npm run tauri android build -- --apk --debug --target aarch64`.
+- New `src-tauri/gen/android/app/src/debug/AndroidManifest.xml`: debug builds declare `ACCESS_LOCAL_NETWORK` (step 3); release builds don't.
 
 **Security review:** on.
 
@@ -48,7 +49,14 @@ No `[tests]` regression step: the behaviors at risk above are platform shell cod
    - **Tests:** none new. This step only selects existing code per platform; the Mac paths are the unchanged code under `cfg(desktop)`, covered by the full existing suite. There is no Android test runner in the project.
    - **Check:** builder gate (clippy `-D warnings`, `cargo test`, frontend checks); `cargo fmt --check`; `npm run tauri android build -- --apk --debug --target aarch64` succeeds; `npm run tauri android dev` on the phone, then `adb exec-out screencap -p` shows the cafe and Start focus counts down (Claude reads the screenshot).
 
-3. **Frontend: hide what the phone doesn't have.**
+3. **Dev server reachable on Android 17.** Found at step 2's on-device check (added after approval). The phone runs Android 17 (SDK 37) and the generated project targets SDK 37, so Android's local network protection blocks the app from the Mac's dev server: from the phone, a request to `192.168.1.72:1420` gets `200` as the shell user and times out as the app's user (`run-as`), and the `ACCESS_LOCAL_NETWORK` app-op logs rejections. The page then never loads ("Webpage not available"). Only debug builds talk to the LAN (a release build loads its bundled page), so the fix is debug-only:
+   - New `src-tauri/gen/android/app/src/debug/AndroidManifest.xml` declaring `android.permission.ACCESS_LOCAL_NETWORK`. Gradle merges the `debug` source set into debug builds only, so a release APK never asks for it, and the main `AndroidManifest.xml` is unchanged.
+   - If it's a runtime permission on Android 17 (checked with `dumpsys package` after install), grant it once with `adb shell pm grant dev.lofifocus.app android.permission.ACCESS_LOCAL_NETWORK`; reinstalls by `tauri android dev` keep grants, an uninstall drops them. Documented in `CLAUDE.md` → Commands and `docs/ARCHITECTURE.md` → Android.
+   - Also runs step 2's on-device check, which couldn't run then.
+   - **Tests:** none new: one debug manifest entry, no app code.
+   - **Check:** builder gate; as the app's user (`run-as dev.lofifocus.app toybox nc`), a request to the dev server gets `200`; `tauri android dev`, then a screenshot shows the cafe, and Start focus counts down (step 2's check).
+
+4. **Frontend: hide what the phone doesn't have.**
    - `src/platform.ts`: `export const IS_MOBILE = import.meta.env.TAURI_ENV_PLATFORM === "android" || ... "ios"`, with the type in `vite-env.d.ts`; `vite.config.ts` `envPrefix`. A build-time constant, so the desktop bundle drops the mobile branches and Vitest sees desktop.
    - `App.tsx`: no `MusicBar` on mobile; Scene gets no music (`playing` false, so no notes and the TV stays the drawn prop). `useTvThumbnail` doesn't fetch on mobile (it would shell out to `curl`).
    - `SettingsDialog.tsx`: the chime, always-on-top and launch-at-login toggles and the YouTube sign-in block don't render on mobile (a `desktopOnly` flag on the `TOGGLES` entries).
@@ -56,7 +64,7 @@ No `[tests]` regression step: the behaviors at risk above are platform shell cod
    - **Tests:** none new: a build-time constant and render conditions; Vitest has no DOM by design. Covered by the Mac checks and the phone screenshot.
    - **Check:** builder gate; Android debug build; `adb` screenshot shows no music bar, and Settings shows no desktop toggles.
 
-4. **Touch UI: insets, portrait, arrows, tap-to-select.**
+5. **Touch UI: insets, portrait, arrows, tap-to-select.**
    - `index.html`: `viewport-fit=cover`; `App.css`: `main` pads by `env(safe-area-inset-*)` (all 0 on the Mac).
    - `gen/android/.../AndroidManifest.xml`: `android:screenOrientation="portrait"` on the main activity.
    - `cafe.css`: under `@media (hover: none)`, `.scene-arrow` is always visible and larger (about 48 stage px, so ~40 CSS px after the 0.83 fit on a ~400 px phone).
@@ -65,7 +73,7 @@ No `[tests]` regression step: the behaviors at risk above are platform shell cod
    - **Tests:** none new: event wiring and CSS, no logic; the readout state is the one hover already drives.
    - **Check:** builder gate; Android build; on the phone (screenshots): portrait holds when rotated, arrows visible and tappable, Donut and Trends readouts appear on tap, nothing hidden under the status or navigation bar.
 
-5. **Android back button closes the topmost layer.**
+6. **Android back button closes the topmost layer.**
    - `src/backStack.ts` (pure): a stack of closers. `push(closer)` returns a remover; `closeTop()` calls the top closer; on the first push it calls an injected `listen()` and on becoming empty it calls the returned `unlisten()`. The real wiring passes `onBackButtonPress` from `@tauri-apps/api/app` (Tauri 2.9+; the project has 2.12.1). While no listener is registered, Tauri's own default runs: no webview history, so Android sends the app to the background (Tauri's `AppPlugin.kt`). That's the spec's "then sends the app to the background", with no Kotlin.
    - `useBackClose(close, active)` hook: pushes while `active`, no-op when `!IS_MOBILE`.
    - Wired into `useModal` (closer dispatches a cancelable `cancel` event on the dialog and closes it unless prevented, exactly like Escape, so ShopDialog still backs out of a pending purchase first), `PickMenu` (its `onClose`) and Scene's decorate mode (`setDecorating(false)`). PickMenu opened during decorate mode is pushed later, so it closes first.
@@ -86,9 +94,9 @@ None. No npm or cargo packages are added. Toolchain only, outside the repo: Andr
 ## Risks
 
 - **`afplay`/osascript/curl processes on Android:** gated or never reached (music bar hidden, thumbnail fetch skipped, chime gated).
-- **Safe-area insets read as 0 in the Android WebView** while the app is drawn edge-to-edge: checked by screenshot in step 4. If content sits under the bars and `env()` doesn't help, stop and replan (likely a few lines of window-insets config in the generated `MainActivity`).
+- **Safe-area insets read as 0 in the Android WebView** while the app is drawn edge-to-edge: checked by screenshot in step 5. If content sits under the bars and `env()` doesn't help, stop and replan (likely a few lines of window-insets config in the generated `MainActivity`).
 - **`window.show()` / `visible` on mobile:** sidestepped by `tauri.android.conf.json` making the window visible from the start.
-- **Dev server over USB:** `tauri android dev` serves Vite over the LAN (`TAURI_DEV_HOST`, already in `vite.config.ts`); a macOS firewall prompt may appear. If the phone can't reach it, the fallback is the debug APK from `tauri android build` installed with `adb install`.
+- **Dev server over the LAN:** `tauri android dev` serves Vite over the LAN (`TAURI_DEV_HOST`, already in `vite.config.ts`). On Android 17 the app needs the local network permission for that (step 3). The phone is connected by wireless debugging (the USB debug link never came up on this phone), so the phone and the Mac must share a Wi-Fi network. If the dev server still can't be reached, the fallback is the debug APK from `tauri android build` installed with `adb install`.
 - **Breaking the Mac:** every step runs clippy and all tests on the Mac target, and the user runs the Mac smoke checklist at review: tray shows the countdown and menu; closing the window hides it; Settings shows all three toggles and they still apply; launch at login still lists; the DB still has the user's history (dev DB in dev).
 
 ## Why
@@ -97,3 +105,4 @@ None. No npm or cargo packages are added. Toolchain only, outside the repo: Andr
 - **`TAURI_ENV_PLATFORM` at build time** instead of `@tauri-apps/plugin-os` or the user agent: no new dependency, no async call before first render, and dead-code elimination keeps the desktop bundle as it is.
 - **A tray stub file** instead of `cfg` at each call site: about ten call sites across five modules stay untouched, as `SPEC.md` decided.
 - **`(hover: none)` for the touch CSS** instead of `IS_MOBILE` classes: it describes the actual input, and the Mac never matches it.
+- **A debug-only local network permission (step 3)** instead of `adb reverse` or a lower `targetSdk`. `adb reverse` would route the dev server over loopback, which Android doesn't count as the local network, but it has to be set up every session and the CLI rewrites the dev URL to the LAN address on its own. Lowering `targetSdk` to 36 would dodge the rule for every build, release included, and Android raises the minimum target over time. The debug manifest touches only dev builds, and the release app never needs the LAN.
