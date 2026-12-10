@@ -54,10 +54,11 @@ pub(super) fn save(conn: &Connection, timer: &Timer) -> Result<()> {
 }
 
 /// Loads the saved timer, always paused: time spent crashed, quit or asleep never counts as focus.
-pub(super) fn load(conn: &Connection, timer: &mut Timer) -> Result<()> {
+/// Returns the end time it was saved with, for the phone, where the clock kept running meanwhile.
+pub(super) fn load(conn: &Connection, timer: &mut Timer) -> Result<Option<DateTime<Local>>> {
     let saved = conn
         .query_row(
-            "SELECT phase, task_id, length_secs, elapsed_secs, started_at, focus_streak, last_focus_end
+            "SELECT phase, task_id, length_secs, elapsed_secs, started_at, focus_streak, last_focus_end, ends_at
              FROM timer_state WHERE id = 1",
             [],
             |row| {
@@ -69,12 +70,13 @@ pub(super) fn load(conn: &Connection, timer: &mut Timer) -> Result<()> {
                     row.get::<_, i64>(4)?,
                     row.get::<_, u32>(5)?,
                     row.get::<_, Option<i64>>(6)?,
+                    row.get::<_, Option<i64>>(7)?,
                 ))
             },
         )
         .optional()?;
-    let Some((phase, task_id, length, elapsed, started_at, streak, last_focus_end)) = saved else {
-        return Ok(());
+    let Some((phase, task_id, length, elapsed, started_at, streak, last_focus_end, ends_at)) = saved else {
+        return Ok(None);
     };
 
     timer.phase = Phase::parse(&phase);
@@ -91,7 +93,7 @@ pub(super) fn load(conn: &Connection, timer: &mut Timer) -> Result<()> {
     timer.started_at = from_unix(started_at);
     timer.focus_streak = streak;
     timer.last_focus_end = last_focus_end.map(from_unix);
-    Ok(())
+    Ok(ends_at.map(from_unix))
 }
 
 #[cfg(test)]

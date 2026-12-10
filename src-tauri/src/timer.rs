@@ -261,6 +261,50 @@ fn complete_focus(conn: &Connection, timer: &Timer) -> Result<i64> {
     Ok(beans)
 }
 
+/// Phone only: the timer keeps counting by the clock while the screen is off or the app is
+/// killed, so on waking it works out what happened in between. A focus block that ended is
+/// logged as completed at its scheduled end, the break after it counts from that moment, and a
+/// break that has also run out leaves the timer idle. Alerts aren't fired: the scheduled
+/// notification already sounded them. Returns the beans paid.
+// Tested on the Mac, called only from the phone's wake-up paths.
+#[cfg_attr(desktop, allow(dead_code))]
+fn catch_up(conn: &Connection, timer: &mut Timer, now: DateTime<Local>) -> Result<i64> {
+    let mut beans = 0;
+    while let Some(ends_at) = timer.ends_at {
+        if ends_at > now {
+            // Still running: the remaining time comes from the clock, not from the `Instant`
+            // that Android may have stopped while the phone slept.
+            let remaining = (ends_at - now).to_std().unwrap_or_default();
+            timer.banked = timer.length.saturating_sub(remaining);
+            timer.running_since = Some(Instant::now());
+            break;
+        }
+        match timer.phase {
+            Phase::Focus => {
+                beans += complete_focus(conn, timer)?;
+                timer.last_focus_end = Some(ends_at);
+                let (brk, minutes) = timer.next_break();
+                timer.begin_at(brk, minutes, ends_at);
+            }
+            Phase::ShortBreak | Phase::LongBreak | Phase::Idle => timer.go_idle(),
+        }
+    }
+    Ok(beans)
+}
+
+/// Phone launch: restores the saved timer, catches up with the clock, and saves the result at
+/// once. Without that save, being killed again before the next periodic save would make the
+/// following launch log the same finished focus block a second time.
+#[cfg_attr(desktop, allow(dead_code))]
+fn restore_and_catch_up(conn: &Connection, timer: &mut Timer, now: DateTime<Local>) -> Result<()> {
+    if let Some(ends_at) = store::load(conn, timer)? {
+        timer.ends_at = Some(ends_at);
+        catch_up(conn, timer, now)?;
+        store::save(conn, timer)?;
+    }
+    Ok(())
+}
+
 // Locking rules, to prevent deadlock:
 // 1. Lock order is always timer, then db.
 // 2. Never touch UI (events, tray) while holding the timer lock. Tray updates block on the
@@ -283,7 +327,14 @@ fn save(app: &AppHandle, timer: &Timer) -> Result<Snapshot> {
 /// Builds the timer at launch, restoring whatever was running before quit or crash (paused).
 pub fn restore(db: &Db) -> Result<TimerState> {
     let state = TimerState::default();
-    store::load(&db.0.lock().unwrap(), &mut state.0.lock().unwrap())?;
+    let conn = db.0.lock().unwrap();
+    let mut timer = state.0.lock().unwrap();
+    // The Mac restores paused. The phone's timer kept counting by the clock, so it catches up.
+    #[cfg(desktop)]
+    store::load(&conn, &mut timer)?;
+    #[cfg(mobile)]
+    restore_and_catch_up(&conn, &mut timer, Local::now())?;
+    drop(timer);
     Ok(state)
 }
 
@@ -464,8 +515,16 @@ fn advance(
     }
 
     // A phase that would have ended during sleep is paused instead, so there's no alert on wake.
+    #[cfg(desktop)]
     if let Some(last_awake) = suspended_since {
         timer.pause_at(last_awake);
+        return save(app, &timer).map(Some);
+    }
+    // On the phone the screen turning off isn't a pause: the timer kept counting by the clock.
+    #[cfg(mobile)]
+    if suspended_since.is_some() {
+        *beans = catch_up(&app.state::<Db>().0.lock().unwrap(), &mut timer, Local::now())?;
+        ticker.last_emitted = None;
         return save(app, &timer).map(Some);
     }
 
@@ -733,6 +792,135 @@ mod tests {
         timer.begin(Phase::Focus, 25);
         timer.pause_now();
         assert!(upcoming(&timer).is_empty(), "paused");
+    }
+
+    fn migrated() -> Connection {
+        let mut conn = Connection::open_in_memory().unwrap();
+        crate::db::migrate(&mut conn).unwrap();
+        conn
+    }
+
+    /// A timer for the seeded task 1, whose focus block started at 10:00.
+    fn focus_started_at_ten(streak: u32) -> Timer {
+        let mut timer = timer_with_streak_limit(4);
+        timer.task_id = Some(1);
+        timer.focus_streak = streak;
+        timer.begin_at(Phase::Focus, 25, at(10, 0));
+        timer
+    }
+
+    /// Rounded up like the display, because the `Instant` has already counted a few microseconds.
+    fn secs_left(timer: &Timer) -> u64 {
+        timer.remaining().as_secs_f64().ceil() as u64
+    }
+
+    /// (completed sessions, their started_at values)
+    fn sessions(conn: &Connection) -> (i64, Vec<i64>) {
+        let count = conn.query_row("SELECT count(*) FROM sessions WHERE completed = 1", [], |r| r.get(0)).unwrap();
+        let mut stmt = conn.prepare("SELECT started_at FROM sessions").unwrap();
+        let starts = stmt.query_map([], |r| r.get(0)).unwrap().collect::<std::result::Result<_, _>>().unwrap();
+        (count, starts)
+    }
+
+    #[test]
+    fn catch_up_leaves_a_phase_that_is_still_running() {
+        let conn = migrated();
+        let mut timer = focus_started_at_ten(0);
+        let beans = catch_up(&conn, &mut timer, at(10, 10)).unwrap();
+        assert_eq!(beans, 0);
+        assert_eq!(timer.phase, Phase::Focus);
+        assert_eq!(sessions(&conn).0, 0);
+        assert!(timer.running_since.is_some());
+        // 10 of 25 minutes have passed by the clock, even though this `Instant` just started.
+        assert_eq!(secs_left(&timer), 15 * 60);
+        assert_eq!(timer.banked.as_secs(), 10 * 60);
+    }
+
+    #[test]
+    fn catch_up_logs_a_focus_block_that_ended_and_starts_its_break_from_then() {
+        let conn = migrated();
+        let mut timer = focus_started_at_ten(0);
+        let beans = catch_up(&conn, &mut timer, at(10, 27)).unwrap();
+
+        let (count, starts) = sessions(&conn);
+        assert_eq!(count, 1);
+        assert_eq!(starts, [at(10, 0).timestamp()], "logged with the block's real start");
+        assert!(beans > 0, "the focus block pays beans");
+        assert_eq!(timer.phase, Phase::ShortBreak);
+        assert_eq!(timer.focus_streak, 1);
+        assert_eq!(timer.last_focus_end, Some(at(10, 25)));
+        assert_eq!(timer.ends_at, Some(at(10, 30)));
+        // The break began at 10:25, so at 10:27 it has 3 of its 5 minutes left.
+        assert_eq!(secs_left(&timer), 3 * 60);
+        assert!(timer.running_since.is_some());
+    }
+
+    #[test]
+    fn catch_up_goes_idle_when_the_break_ran_out_too() {
+        let conn = migrated();
+        let mut timer = focus_started_at_ten(0);
+        catch_up(&conn, &mut timer, at(10, 40)).unwrap();
+        assert_eq!(sessions(&conn).0, 1, "still only the one focus block");
+        assert_eq!(timer.phase, Phase::Idle);
+        assert_eq!(timer.focus_streak, 1);
+        assert!(timer.ends_at.is_none() && timer.running_since.is_none());
+    }
+
+    #[test]
+    fn catch_up_after_only_a_break_ended_logs_nothing() {
+        let conn = migrated();
+        let mut timer = timer_with_streak_limit(4);
+        timer.task_id = Some(1);
+        timer.begin_at(Phase::ShortBreak, 5, at(10, 25));
+        let beans = catch_up(&conn, &mut timer, at(10, 31)).unwrap();
+        assert_eq!((beans, sessions(&conn).0), (0, 0));
+        assert_eq!(timer.phase, Phase::Idle);
+    }
+
+    #[test]
+    fn catch_up_picks_the_long_break_after_the_fourth_block() {
+        let conn = migrated();
+        let mut timer = focus_started_at_ten(3);
+        catch_up(&conn, &mut timer, at(10, 30)).unwrap();
+        assert_eq!(timer.phase, Phase::LongBreak);
+        assert_eq!(timer.focus_streak, 0);
+        assert_eq!(secs_left(&timer), 10 * 60, "15 minute break, 5 already gone");
+    }
+
+    #[test]
+    fn a_phase_ending_exactly_now_has_ended() {
+        let conn = migrated();
+        let mut timer = focus_started_at_ten(0);
+        catch_up(&conn, &mut timer, at(10, 25)).unwrap();
+        assert_eq!(timer.phase, Phase::ShortBreak);
+        assert_eq!(sessions(&conn).0, 1);
+    }
+
+    #[test]
+    fn catch_up_ignores_a_timer_that_isnt_running() {
+        let conn = migrated();
+        let mut timer = focus_started_at_ten(0);
+        timer.pause_now();
+        assert_eq!(catch_up(&conn, &mut timer, at(12, 0)).unwrap(), 0);
+        assert_eq!(timer.phase, Phase::Focus);
+        assert_eq!(sessions(&conn).0, 0);
+    }
+
+    #[test]
+    fn relaunching_after_a_catch_up_doesnt_log_the_block_twice() {
+        let conn = migrated();
+        store::save(&conn, &focus_started_at_ten(0)).unwrap();
+
+        let mut first = TimerState::default().0.into_inner().unwrap();
+        restore_and_catch_up(&conn, &mut first, at(10, 27)).unwrap();
+        assert_eq!(first.phase, Phase::ShortBreak);
+
+        // Killed again before any periodic save: the next launch starts from what was saved.
+        let mut second = TimerState::default().0.into_inner().unwrap();
+        restore_and_catch_up(&conn, &mut second, at(10, 28)).unwrap();
+        assert_eq!(sessions(&conn).0, 1);
+        assert_eq!(second.phase, Phase::ShortBreak);
+        assert_eq!(secs_left(&second), 2 * 60);
     }
 
     #[test]
