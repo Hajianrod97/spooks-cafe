@@ -99,6 +99,9 @@ pub fn run() {
             let timer = timer::restore(&db)?;
             app.manage(db);
             app.manage(timer);
+            #[cfg(target_os = "android")]
+            alerts::create_channel(app.handle());
+            timer::schedule_alerts(app.handle());
             app.manage(music::restore(app.state::<db::Db>().inner())?);
             app.manage(tray::TrayState::default());
             tray::create(app.handle())?;

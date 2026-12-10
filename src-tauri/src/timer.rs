@@ -180,8 +180,6 @@ pub struct Upcoming {
 
 /// Every alert the running phase will cause, in order. A focus block also lists the end of the
 /// break after it: the break starts by itself, so nothing is running to schedule it later.
-// Used by the alert scheduling added in the next step.
-#[allow(dead_code)]
 pub fn upcoming(timer: &Timer) -> Vec<Upcoming> {
     let Some(ends_at) = timer.ends_at else {
         return Vec::new();
@@ -347,6 +345,12 @@ pub fn save_on_exit(app: &AppHandle) {
     }
 }
 
+/// Schedules the restored timer's alerts, once at launch; after that `apply` keeps them current.
+pub fn schedule_alerts(app: &AppHandle) {
+    let upcoming = upcoming(&app.state::<TimerState>().0.lock().unwrap());
+    alerts::schedule(app, upcoming);
+}
+
 pub fn current(app: &AppHandle) -> Snapshot {
     app.state::<TimerState>().0.lock().unwrap().snapshot()
 }
@@ -363,13 +367,14 @@ pub enum Action {
 
 /// The single entry point for user actions: validate, change state, save, then publish.
 pub fn apply(app: &AppHandle, action: Action) -> Result<Snapshot> {
-    let snapshot = {
+    let (snapshot, upcoming) = {
         let state = app.state::<TimerState>();
         let mut timer = state.0.lock().unwrap();
         transition(app, &mut timer, action)?;
-        save(app, &timer)?
+        (save(app, &timer)?, upcoming(&timer))
     };
     publish(app, &snapshot);
+    alerts::schedule(app, upcoming);
     Ok(snapshot)
 }
 
