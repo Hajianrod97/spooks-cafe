@@ -17,7 +17,7 @@ _Adopted into the builder harness on 2026-12-03. `/wrap` keeps this current._
 1. Merge the 8a PR after the checks above, then mark 8a `verified`.
 2. 8b, background timer and alert (`[hard]`: switch to Opus first; tests first).
 3. Android items logged in `DEFECTS.md` → Android: the Settings card overflowing the right edge, a native crash seen twice right after `tauri android dev` relaunches the app, the notification-permission console error (8b), and a back-stack timing race.
-4. Still open from before: the tables' idle pose (6f), and the `csp: null` hardening item.
+4. Still open from before: the tables' idle pose (6f), and tightening the content security policy (`base-uri`, `form-action`, a stricter test; logged in `DEFECTS.md` → Tooling and hardening). The CSP itself is set (fix/csp-hardening).
 
 ## Blockers
 
