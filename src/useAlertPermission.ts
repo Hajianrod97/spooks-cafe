@@ -12,6 +12,9 @@ import type { AlertPermission } from "./alertPermission";
 export function useAlertPermission() {
   const [permission, setPermission] = useState<AlertPermission | null>(null);
   const [dismissed, setDismissed] = useState(false);
+  // Kept apart from `permission`: the refresh that runs as Android's dialog closes reads
+  // "prompt" again after a first no, and must not bring the question back.
+  const [declined, setDeclined] = useState(false);
   const [error, setError] = useState("");
 
   const settle = useCallback(
@@ -37,6 +40,12 @@ export function useAlertPermission() {
     return () => document.removeEventListener("visibilitychange", onShow);
   }, [refresh]);
 
-  const request = () => settle(invoke<AlertPermission>("request_notification_permission"));
-  return { permission, dismissed, error, request, dismiss: () => setDismissed(true) };
+  const request = () =>
+    settle(
+      invoke<AlertPermission>("request_notification_permission").then((answer) => {
+        setDeclined(answer !== "granted");
+        return answer;
+      }),
+    );
+  return { permission, dismissed, declined, error, request, dismiss: () => setDismissed(true) };
 }

@@ -4,8 +4,8 @@ import { useAlertPermission } from "./useAlertPermission";
 
 /** Phone only: explains why alerts need a permission, or that they're off without it. */
 export function AlertNote({ phase }: { phase: Phase }) {
-  const { permission, dismissed, error, request, dismiss } = useAlertPermission();
-  const note = alertNote(permission, phase, dismissed);
+  const { permission, dismissed, declined, error, request, dismiss } = useAlertPermission();
+  const note = alertNote(permission, phase, dismissed, declined);
 
   return (
     <>
