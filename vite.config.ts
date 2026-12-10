@@ -20,6 +20,22 @@ export default defineConfig(() => ({
     port: 1420,
     strictPort: true,
     host: host || false,
+    // A phone dev session serves on the Wi-Fi address, and Vite serves any file under the project
+    // root. Setting `deny` replaces Vite's defaults, so they're repeated first; the rest keeps
+    // Claude's local settings and Android signing material (8c) off the network.
+    fs: {
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem}",
+        "**/.git/**",
+        "**/.claude/**",
+        "**/*.jks",
+        "**/*.keystore",
+        "**/key.properties",
+        "**/keystore.properties",
+      ],
+    },
     hmr: host
       ? {
           protocol: "ws",

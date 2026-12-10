@@ -1,9 +1,10 @@
 /**
  * The layers Android's back button can close (dialogs, menus, decorate mode), most recent last.
  *
- * It listens for the button only while something is open. With no listener, Tauri falls back to
- * Android's own back, which sends the app to the background: what back should do once nothing is
- * left to close, and something a page script can't do itself.
+ * It listens for the button only while something is open. With no listener, Tauri's fallback calls
+ * the activity's `onBackPressed()`, which `MainActivity.kt` turns into moving the app to the
+ * background: what back should do once nothing is left to close, and something a page script
+ * can't do itself. Without that override, back would quit the app.
  */
 
 type Close = () => void;

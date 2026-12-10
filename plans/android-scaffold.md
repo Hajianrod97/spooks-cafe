@@ -90,6 +90,13 @@ No `[tests]` regression step: the behaviors at risk above are platform shell cod
    - **Tests:** none new: docs only.
    - **Check:** builder gate; the two sentences read correctly.
 
+8. **Re-review fixes: dev-server file exposure, stale comment, wording** (added after the second review).
+   - S-1 (security, nit, verified live): during `tauri android dev`, Vite serves every file under the project root to the Wi-Fi network (`/plans/...`, `/src-tauri/...` and `/.claude/settings.local.json` returned 200; only `.git` was blocked). `vite.config.ts` adds `server.fs.deny` entries on top of Vite's defaults (which it must repeat, since setting `fs.deny` replaces them): `.claude/**`, `**/*.jks`, `**/*.keystore`, `**/key.properties`, `**/keystore.properties`. The 8c signing material then can't be served even if it lands in the repo folder.
+   - F-1 (feature, nit): reword `src/backStack.ts`'s header. Tauri's fallback calls the activity's `onBackPressed()`, and `MainActivity.kt` is what turns that into going to the background.
+   - F-2 (feature, nit): drop "over USB" from the Android line in `CLAUDE.md` → Commands (the phone is reached by wireless debugging).
+   - **Tests:** none new: config and wording.
+   - **Check:** builder gate; with the dev server running, the same probe returns 403 for `/.claude/settings.local.json` and still 200 for the app page (`/`), and the phone still loads the cafe.
+
 ## Dependencies
 
 None. No npm or cargo packages are added. Toolchain only, outside the repo: Android Studio (with SDK, Platform-Tools, NDK and its bundled JDK), installed by the user; the `aarch64-linux-android` Rust target.
