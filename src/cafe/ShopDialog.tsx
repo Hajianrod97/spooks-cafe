@@ -86,6 +86,7 @@ export function ShopDialog({ shop: { shop, buy }, onClose }: Props) {
       >
         {asking ? "Confirm" : "Buy"} <BeanIcon size={16} /> {item.price}
         {asking && "?"}
+        {short && <span className="touch-hint"> · {item.price - balance} more</span>}
       </button>
     );
   }

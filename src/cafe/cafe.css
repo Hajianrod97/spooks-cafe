@@ -464,6 +464,15 @@
 .scene .scene-arrow:focus-visible {
   opacity: 1;
 }
+/* Nothing hovers on a touch screen, so the arrows stay shown, and bigger for a thumb (the scene
+   scales the overlay down on a phone, so 48 stage px lands near 40 CSS px). */
+@media (hover: none) {
+  .scene .scene-arrow {
+    width: 48px;
+    height: 48px;
+    opacity: 0.85;
+  }
+}
 
 /* The bean balance and ⚙ in a row in the window's top-right corner. Decorate hangs under ⚙: a third
    button in the row would reach the sign at the narrowest width. */

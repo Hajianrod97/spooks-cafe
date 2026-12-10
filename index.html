@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover: Android draws the app under the status and navigation bars, and this
+         makes the WebView report their size as env(safe-area-inset-*) (see main.mobile). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Spook's Cafe</title>
   </head>
 

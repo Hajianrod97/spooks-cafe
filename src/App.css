@@ -19,6 +19,22 @@ body {
   margin: 0;
 }
 
+/* The phone draws the app edge to edge, under the status and navigation bars; keep the cafe
+   clear of them. Only on mobile: the Mac's overlay title bar must not shift the scene. */
+main.mobile {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Text a pointer reads in a `title` tooltip, shown inline where nothing hovers (phones). */
+.touch-hint {
+  display: none;
+}
+@media (hover: none) {
+  .touch-hint {
+    display: revert;
+  }
+}
+
 .below {
   padding: 1rem 1rem 1.5rem;
   text-align: center;

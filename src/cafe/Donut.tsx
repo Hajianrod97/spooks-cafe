@@ -75,6 +75,9 @@ export function Donut({ slices }: { slices: Slice[] }) {
               fill={a.color}
               opacity={active && active !== a.key ? 0.3 : 1}
               onMouseEnter={() => setActive(a.key)}
+              // A tap selects too, for touch screens. It sets rather than toggles: a phone also
+              // fires mouseenter on a tap, and a toggle would undo it.
+              onClick={() => setActive(a.key)}
             />
           ))
         )}
@@ -88,7 +91,13 @@ export function Donut({ slices }: { slices: Slice[] }) {
 
       <ul className="legend">
         {slices.map((s) => (
-          <li key={s.key} className={active === s.key ? "on" : undefined} onMouseEnter={() => setActive(s.key)}>
+          // biome-ignore lint/a11y/useKeyWithClickEvents: a tap shortcut for touch screens; every value is in the chart's aria-label and the legend's own text
+          <li
+            key={s.key}
+            className={active === s.key ? "on" : undefined}
+            onMouseEnter={() => setActive(s.key)}
+            onClick={() => setActive(s.key)}
+          >
             <span className="dot" style={{ background: s.color }} />
             <span className="name">{s.label}</span>
             <span className="value">{share(s)}%</span>

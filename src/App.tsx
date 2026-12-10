@@ -52,7 +52,7 @@ function App() {
   const activeTask = tasks.find((t) => t.id === activeTaskId);
 
   return (
-    <main>
+    <main className={IS_MOBILE ? "mobile" : undefined}>
       <Scene
         timer={timer}
         task={activeTask}
