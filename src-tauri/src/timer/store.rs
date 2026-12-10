@@ -37,8 +37,8 @@ fn from_unix(secs: i64) -> DateTime<Local> {
 pub(super) fn save(conn: &Connection, timer: &Timer) -> Result<()> {
     conn.execute(
         "INSERT OR REPLACE INTO timer_state
-             (id, phase, task_id, length_secs, elapsed_secs, started_at, focus_streak, last_focus_end)
-         VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+             (id, phase, task_id, length_secs, elapsed_secs, started_at, focus_streak, last_focus_end, ends_at)
+         VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         params![
             timer.phase.as_str(),
             timer.task_id,
@@ -47,6 +47,7 @@ pub(super) fn save(conn: &Connection, timer: &Timer) -> Result<()> {
             timer.started_at.timestamp(),
             timer.focus_streak,
             timer.last_focus_end.map(|t| t.timestamp()),
+            timer.ends_at.map(|t| t.timestamp()),
         ],
     )?;
     Ok(())
@@ -85,6 +86,8 @@ pub(super) fn load(conn: &Connection, timer: &mut Timer) -> Result<()> {
     timer.length = secs(length);
     timer.banked = secs(elapsed);
     timer.running_since = None;
+    // Restored paused, so nothing is counting toward an end time.
+    timer.ends_at = None;
     timer.started_at = from_unix(started_at);
     timer.focus_streak = streak;
     timer.last_focus_end = last_focus_end.map(from_unix);
@@ -139,6 +142,57 @@ mod tests {
         assert_eq!(restored.phase, Phase::LongBreak);
         assert_eq!(restored.length, Duration::from_secs(15 * 60));
         assert!(restored.running_since.is_none(), "must restore paused");
+    }
+
+    fn saved_ends_at(conn: &Connection) -> Option<i64> {
+        conn.query_row("SELECT ends_at FROM timer_state WHERE id = 1", [], |r| r.get(0)).unwrap()
+    }
+
+    #[test]
+    fn a_running_timer_saves_its_end_time_but_restores_paused_without_one() {
+        let conn = migrated();
+        let mut running = fresh_timer();
+        running.task_id = Some(1);
+        let start = Local.with_ymd_and_hms(2026, 10, 7, 10, 0, 0).unwrap();
+        running.begin_at(Phase::Focus, 25, start);
+        save(&conn, &running).unwrap();
+        assert_eq!(saved_ends_at(&conn), Some((start + chrono::TimeDelta::minutes(25)).timestamp()));
+
+        let mut restored = fresh_timer();
+        load(&conn, &mut restored).unwrap();
+        assert!(restored.running_since.is_none(), "must restore paused");
+        assert_eq!(restored.ends_at, None);
+    }
+
+    #[test]
+    fn a_paused_timer_saves_no_end_time() {
+        let conn = migrated();
+        let mut timer = fresh_timer();
+        timer.task_id = Some(1);
+        timer.begin(Phase::Focus, 25);
+        timer.pause_now();
+        save(&conn, &timer).unwrap();
+        assert_eq!(saved_ends_at(&conn), None);
+    }
+
+    #[test]
+    fn migration_keeps_a_row_saved_before_it() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        crate::db::migrate_to(&mut conn, 11).unwrap();
+        conn.execute(
+            "INSERT INTO timer_state (id, phase, task_id, length_secs, elapsed_secs, started_at, focus_streak)
+             VALUES (1, 'focus', 1, 1500, 600, 1000, 2)",
+            [],
+        )
+        .unwrap();
+
+        crate::db::migrate(&mut conn).unwrap();
+
+        let mut restored = fresh_timer();
+        load(&conn, &mut restored).unwrap();
+        assert_eq!(restored.phase, Phase::Focus);
+        assert_eq!(restored.banked.as_secs(), 600);
+        assert_eq!(saved_ends_at(&conn), None, "old rows have no end time");
     }
 
     #[test]

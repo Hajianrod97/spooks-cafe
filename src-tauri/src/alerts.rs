@@ -10,6 +10,7 @@ const CHIME: &str = "/System/Library/Sounds/Glass.aiff";
 const CHIME_VOLUME: &str = "0.5";
 
 /// What the user is told when a phase ends on its own.
+#[derive(Debug, PartialEq)]
 pub enum Alert {
     FocusDone { break_minutes: i64, long: bool },
     BreakOver,

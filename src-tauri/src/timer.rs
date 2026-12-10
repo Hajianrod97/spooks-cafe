@@ -57,6 +57,9 @@ pub struct Timer {
     running_since: Option<Instant>,
     /// Wall-clock start of the current phase; becomes the session's `started_at`.
     started_at: DateTime<Local>,
+    /// Wall-clock moment the running phase ends; `None` while paused or idle. Saved so the phone
+    /// can tell, after Android killed the app, what ended while it was away.
+    ends_at: Option<DateTime<Local>>,
     /// Completed focus blocks since the last long break.
     focus_streak: u32,
     last_focus_end: Option<DateTime<Local>>,
@@ -74,6 +77,7 @@ impl Default for TimerState {
             banked: Duration::ZERO,
             running_since: None,
             started_at: Local::now(),
+            ends_at: None,
             focus_streak: 0,
             last_focus_end: None,
         }))
@@ -90,11 +94,25 @@ impl Timer {
     }
 
     fn begin(&mut self, phase: Phase, minutes: i64) {
+        self.begin_at(phase, minutes, Local::now());
+    }
+
+    /// `begin` with the start time given, so tests can pin wall-clock moments.
+    fn begin_at(&mut self, phase: Phase, minutes: i64, started_at: DateTime<Local>) {
         self.phase = phase;
         self.length = minutes_to_duration(minutes);
         self.banked = Duration::ZERO;
         self.running_since = Some(Instant::now());
-        self.started_at = Local::now();
+        self.started_at = started_at;
+        self.ends_at = Some(started_at + to_delta(self.length));
+    }
+
+    /// Restarts the clock after a pause; the phase now ends one `remaining` from now.
+    fn resume(&mut self) {
+        // Measured while still paused, so the clock isn't already counting.
+        let remaining = self.remaining();
+        self.running_since = Some(Instant::now());
+        self.ends_at = Some(Local::now() + to_delta(remaining));
     }
 
     /// Stops the clock as of `at`, banking the time run until then. Returns false if it wasn't running.
@@ -103,6 +121,7 @@ impl Timer {
             return false;
         };
         self.banked += at.saturating_duration_since(since);
+        self.ends_at = None;
         true
     }
 
@@ -115,17 +134,23 @@ impl Timer {
         self.length = Duration::ZERO;
         self.banked = Duration::ZERO;
         self.running_since = None;
+        self.ends_at = None;
     }
 
-    /// Counts a completed focus block and picks the break that follows it.
-    fn next_break(&mut self) -> (Phase, i64) {
-        self.focus_streak += 1;
-        if self.focus_streak >= self.durations.long_break_every {
-            self.focus_streak = 0;
+    /// The break the running focus block will be followed by, without counting the block yet.
+    fn following_break(&self) -> (Phase, i64) {
+        if self.focus_streak + 1 >= self.durations.long_break_every {
             (Phase::LongBreak, self.durations.long_break)
         } else {
             (Phase::ShortBreak, self.durations.short_break)
         }
+    }
+
+    /// Counts a completed focus block and picks the break that follows it.
+    fn next_break(&mut self) -> (Phase, i64) {
+        let next = self.following_break();
+        self.focus_streak = if next.0 == Phase::LongBreak { 0 } else { self.focus_streak + 1 };
+        next
     }
 
     pub fn snapshot(&self) -> Snapshot {
@@ -138,6 +163,42 @@ impl Timer {
             length_secs: self.length.as_secs(),
             focus_streak: self.focus_streak,
         }
+    }
+}
+
+fn to_delta(d: Duration) -> TimeDelta {
+    TimeDelta::from_std(d).unwrap_or(TimeDelta::MAX)
+}
+
+/// An alert that should sound at a known wall-clock moment, so the phone can schedule it
+/// ahead of time and have it fire even if the app is killed first.
+#[derive(Debug, PartialEq)]
+pub struct Upcoming {
+    pub at: DateTime<Local>,
+    pub alert: Alert,
+}
+
+/// Every alert the running phase will cause, in order. A focus block also lists the end of the
+/// break after it: the break starts by itself, so nothing is running to schedule it later.
+// Used by the alert scheduling added in the next step.
+#[allow(dead_code)]
+pub fn upcoming(timer: &Timer) -> Vec<Upcoming> {
+    let Some(ends_at) = timer.ends_at else {
+        return Vec::new();
+    };
+    match timer.phase {
+        Phase::Focus => {
+            let (brk, minutes) = timer.following_break();
+            vec![
+                Upcoming {
+                    at: ends_at,
+                    alert: Alert::FocusDone { break_minutes: minutes, long: brk == Phase::LongBreak },
+                },
+                Upcoming { at: ends_at + to_delta(minutes_to_duration(minutes)), alert: Alert::BreakOver },
+            ]
+        }
+        Phase::ShortBreak | Phase::LongBreak => vec![Upcoming { at: ends_at, alert: Alert::BreakOver }],
+        Phase::Idle => Vec::new(),
     }
 }
 
@@ -287,7 +348,7 @@ fn transition(app: &AppHandle, timer: &mut Timer, action: Action) -> Result<()> 
             if timer.phase == Phase::Idle || timer.running_since.is_some() {
                 return Err(Error::InvalidState("nothing is paused"));
             }
-            timer.running_since = Some(Instant::now());
+            timer.resume();
         }
         Action::Discard => {
             if timer.phase != Phase::Focus {
@@ -587,6 +648,91 @@ mod tests {
         let banked = timer.banked;
         assert!(!timer.pause_now(), "second pause reports it wasn't running");
         assert_eq!(timer.banked, banked);
+    }
+
+    #[test]
+    fn a_new_phase_ends_one_length_after_it_starts() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.begin_at(Phase::Focus, 25, at(10, 0));
+        assert_eq!(timer.ends_at, Some(at(10, 25)));
+        assert_eq!(timer.started_at, at(10, 0));
+    }
+
+    #[test]
+    fn pausing_clears_the_end_time() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.begin(Phase::Focus, 25);
+        timer.pause_now();
+        assert_eq!(timer.ends_at, None);
+    }
+
+    #[test]
+    fn going_idle_clears_the_end_time() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.begin(Phase::ShortBreak, 5);
+        timer.go_idle();
+        assert_eq!(timer.ends_at, None);
+    }
+
+    #[test]
+    fn resuming_ends_one_remaining_from_now() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.begin(Phase::Focus, 25);
+        timer.pause_now();
+        timer.banked = Duration::from_secs(10 * 60);
+
+        let before = Local::now();
+        timer.resume();
+        let after = Local::now();
+
+        let ends_at = timer.ends_at.expect("running again");
+        let fifteen = TimeDelta::minutes(15);
+        assert!(ends_at >= before + fifteen && ends_at <= after + fifteen);
+        assert!(timer.running_since.is_some());
+    }
+
+    #[test]
+    fn running_focus_lists_its_alert_and_the_break_that_follows() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.begin_at(Phase::Focus, 25, at(10, 0));
+        assert_eq!(
+            upcoming(&timer),
+            [
+                Upcoming { at: at(10, 25), alert: Alert::FocusDone { break_minutes: 5, long: false } },
+                Upcoming { at: at(10, 30), alert: Alert::BreakOver },
+            ]
+        );
+    }
+
+    #[test]
+    fn the_fourth_focus_block_lists_the_long_break() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.focus_streak = 3;
+        timer.begin_at(Phase::Focus, 25, at(10, 0));
+        assert_eq!(
+            upcoming(&timer),
+            [
+                Upcoming { at: at(10, 25), alert: Alert::FocusDone { break_minutes: 15, long: true } },
+                Upcoming { at: at(10, 40), alert: Alert::BreakOver },
+            ]
+        );
+        assert_eq!(timer.focus_streak, 3, "listing the break doesn't count the block");
+    }
+
+    #[test]
+    fn running_break_lists_only_its_end() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.begin_at(Phase::LongBreak, 15, at(10, 25));
+        assert_eq!(upcoming(&timer), [Upcoming { at: at(10, 40), alert: Alert::BreakOver }]);
+    }
+
+    #[test]
+    fn paused_or_idle_timer_lists_nothing() {
+        let mut timer = timer_with_streak_limit(4);
+        assert!(upcoming(&timer).is_empty(), "idle");
+        timer.begin(Phase::Focus, 25);
+        timer.pause_now();
+        assert!(upcoming(&timer).is_empty(), "paused");
     }
 
     #[test]
