@@ -127,6 +127,21 @@ mod tests {
     }
 
     #[test]
+    fn running_break_restores_paused_with_its_phase_and_length() {
+        let conn = migrated();
+        let mut running = fresh_timer();
+        running.task_id = Some(1);
+        running.begin(Phase::LongBreak, 15);
+        save(&conn, &running).unwrap();
+
+        let mut restored = fresh_timer();
+        load(&conn, &mut restored).unwrap();
+        assert_eq!(restored.phase, Phase::LongBreak);
+        assert_eq!(restored.length, Duration::from_secs(15 * 60));
+        assert!(restored.running_since.is_none(), "must restore paused");
+    }
+
+    #[test]
     fn nothing_saved_leaves_timer_idle() {
         let conn = migrated();
         let mut timer = fresh_timer();

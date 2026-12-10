@@ -549,6 +549,46 @@ mod tests {
         assert!(timer.running_since.is_none());
     }
 
+    fn timer_with_streak_limit(every: u32) -> Timer {
+        let mut timer = TimerState::default().0.into_inner().unwrap();
+        timer.durations = Durations { focus: 25, short_break: 5, long_break: 15, long_break_every: every };
+        timer
+    }
+
+    #[test]
+    fn every_fourth_focus_block_earns_the_long_break() {
+        let mut timer = timer_with_streak_limit(4);
+        let breaks: Vec<_> = (0..4).map(|_| timer.next_break()).collect();
+        assert_eq!(
+            breaks,
+            [(Phase::ShortBreak, 5), (Phase::ShortBreak, 5), (Phase::ShortBreak, 5), (Phase::LongBreak, 15)]
+        );
+        assert_eq!(timer.focus_streak, 0, "the long break resets the streak");
+        assert_eq!(timer.next_break(), (Phase::ShortBreak, 5), "and the cycle starts over");
+    }
+
+    #[test]
+    fn go_idle_clears_the_running_phase() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.begin(Phase::Focus, 25);
+        timer.banked = Duration::from_secs(30);
+        timer.go_idle();
+        assert_eq!(timer.phase, Phase::Idle);
+        assert_eq!(timer.length, Duration::ZERO);
+        assert_eq!(timer.banked, Duration::ZERO);
+        assert!(timer.running_since.is_none());
+    }
+
+    #[test]
+    fn pausing_a_paused_timer_changes_nothing() {
+        let mut timer = timer_with_streak_limit(4);
+        timer.begin(Phase::Focus, 25);
+        assert!(timer.pause_now());
+        let banked = timer.banked;
+        assert!(!timer.pause_now(), "second pause reports it wasn't running");
+        assert_eq!(timer.banked, banked);
+    }
+
     #[test]
     fn crossing_midnight_resets_even_if_gap_is_short() {
         let before = at(23, 50);
