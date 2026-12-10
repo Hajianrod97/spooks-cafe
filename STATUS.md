@@ -4,18 +4,21 @@ _Adopted into the builder harness on 2026-12-03. `/wrap` keeps this current._
 
 ## Now
 
-Idle on `master`. The last feature, Spotify artwork on the TV (7d), is merged (PR #2) and checked in the app. The Biome and Vitest chore is merged and checked too. No feature is active. You've checked 6f through 7c in the app as well, but none of them has a named branch, so ROADMAP keeps them `verified` instead of `done`.
+8a (Android scaffold, the cafe on the phone) is `built` on `feat/android-scaffold`, in review as a PR. The cafe runs on the user's Galaxy S24+ (Android 17) as a debug build over wireless debugging: timer, tasks, to-dos, Report and shop, with music hidden, touch layout, portrait lock and the back button. The timer is foreground-only until 8b. The Mac build is unchanged by design (every change is `cfg`- or `IS_MOBILE`-gated), but the Mac app hasn't been launched on this branch yet.
 
 ## Verification backlog
 
-None. Every feature is `verified` or `done` in `ROADMAP.md`.
+8a, by the user:
+- **Mac smoke test** (`npm run tauri dev`): menu bar countdown and menu, closing the window only hides it, Settings shows all three toggles and they apply, history intact.
+- **Phone:** rotate it (stays portrait); Shop → Buy → back cancels "Confirm?" and keeps the shop open, then back closes it (needs beans on the phone); back in decorate mode with a spot menu open (needs owned decorations); tap a chart slice or week (needs sessions).
 
 ## Next
 
-1. Decide whether the tables' idle pose (Spook resting his cheeks on his mitts, 6f) stays or changes. It was on trial.
-2. Pick the next Future feature from `ROADMAP.md` (decorating, Spook's poses, sound effects) and design it in a grilling round before any plan.
-3. Optional hardening logged in `DEFECTS.md` → Tooling and hardening: set a content security policy (`csp` is `null`). Rust formatting is fixed: `cargo fmt --check` is in `CLAUDE.md` → Commands.
+1. Merge the 8a PR after the checks above, then mark 8a `verified`.
+2. 8b, background timer and alert (`[hard]`: switch to Opus first; tests first).
+3. Android items logged in `DEFECTS.md` → Android: the Settings card overflowing the right edge, a native crash seen twice right after `tauri android dev` relaunches the app, the notification-permission console error (8b), and a back-stack timing race.
+4. Still open from before: the tables' idle pose (6f), and the `csp: null` hardening item.
 
 ## Blockers
 
-None known.
+None known. Phone dev sessions need wireless debugging on and the phone on the Mac's Wi-Fi (`CLAUDE.md` → Commands); the debugging port changes, so reconnect with `adb mdns services` and `adb connect`.

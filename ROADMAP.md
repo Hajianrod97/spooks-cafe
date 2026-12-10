@@ -63,7 +63,7 @@ Statuses marked *(inferred)* were reconstructed during adoption on 2026-12-03. C
 
 Designed in a grilling round on 2026-12-09 (`SPEC.md` → Future). Three features on separate branches, each through `/feature` with a plan and the user committing after each step. The Mac build must stay unchanged after every step (`cargo test`, `cargo fmt --check`, `npm test`, `npm run lint`, and the Mac app still runs).
 
-- [ ] 8a Scaffold and the cafe on the phone. `planned`. Foreground-only timer; first checkpoint is the app on the user's phone.
+- [ ] 8a Scaffold and the cafe on the phone. `built`. Branch `feat/android-scaffold`. Foreground-only timer; runs on the user's phone (Galaxy S24+, Android 17) over wireless debugging. Not yet checked by the user on the Mac or the phone.
   - Toolchain (Android Studio, SDK and NDK, JDK, Rust targets, `tauri android init`). Small.
   - Gate the desktop-only plugins and stub the tray on mobile. Small.
   - Single-window handling and the mobile capability file. Small.
