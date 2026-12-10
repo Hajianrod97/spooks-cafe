@@ -21,15 +21,20 @@ export default defineConfig(() => ({
     strictPort: true,
     host: host || false,
     // A phone dev session serves on the Wi-Fi address, and Vite serves any file under the project
-    // root. Setting `deny` replaces Vite's defaults, so they're repeated first; the rest keeps
-    // Claude's local settings and Android signing material (8c) off the network.
+    // root. Setting `deny` replaces Vite's defaults rather than adding to them, so the first six
+    // are Vite 8.3.3's own list, copied from node_modules/vite (re-check after a Vite upgrade:
+    // Vite doesn't export it). The rest keep Claude's local settings, the Tauri CLI's options file
+    // (it holds a token) and Android signing material (8c) off the network.
     fs: {
       deny: [
         ".env",
         ".env.*",
-        "*.{crt,pem}",
+        "*.{crt,pem,key,p12,pfx,cer,der}",
+        ".npmrc",
+        ".yarnrc.yml",
         "**/.git/**",
         "**/.claude/**",
+        "**/.tauri/**",
         "**/*.jks",
         "**/*.keystore",
         "**/key.properties",

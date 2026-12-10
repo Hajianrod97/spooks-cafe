@@ -104,6 +104,8 @@ No `[tests]` regression step: the behaviors at risk above are platform shell cod
    - **Tests:** none new: a platform early return, ignore patterns, and error logging, none reachable from the Vitest suite.
    - **Check:** builder gate; `cargo fmt --check`; Android debug build with no Rust warnings; `git check-ignore` now reports both keystore paths ignored; on the phone, back still closes Settings and then backgrounds the app.
 
+10. **Fix the dev-server deny list from step 8** (added after the fourth review). S-1 (security, should-fix, verified): step 8's `server.fs.deny` copied an older, shorter default list, and setting `deny` replaces Vite's defaults, so it removed protection for `*.key`, `*.p12`, `*.pfx`, `*.cer`, `*.der`, `.npmrc` and `.yarnrc.yml`. `vite.config.ts` now repeats Vite 8.3.3's exact list from `node_modules/vite`, then our entries, plus `**/.tauri/**` (the CLI's options file with a local token was served). The comment says to re-check the list after a Vite upgrade. `gen/android/.gitignore` adds `*.p12` and `*.pfx`. **Tests:** none: config. **Check:** builder gate; live probe returns 403 for the `.tauri` file and a `.p12`, `.npmrc` and `.key` path, and 200 for the app page; the phone still loads. After this, only must-fix findings block the feature; the rest go to `DEFECTS.md` or the PR.
+
 ## Dependencies
 
 None. No npm or cargo packages are added. Toolchain only, outside the repo: Android Studio (with SDK, Platform-Tools, NDK and its bundled JDK), installed by the user; the `aarch64-linux-android` Rust target.
