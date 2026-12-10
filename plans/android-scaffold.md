@@ -82,6 +82,14 @@ No `[tests]` regression step: the behaviors at risk above are platform shell cod
    - **Tests** (`src/backStack.test.ts`): back closes the most recently pushed layer first; removing a layer that isn't on top leaves the order of the rest; `listen` is called once on the first push and `unlisten` once when the stack empties (so the default comes back); pushing again after empty listens again; `closeTop()` on an empty stack does nothing; a closer that removes itself while running doesn't close a second layer.
    - **Check:** builder gate (Vitest included); mutation check on `backStack.ts` (e.g. close the bottom instead of the top); Android build; on the phone: back closes Settings, then a second back backgrounds the app (the launcher has focus and the app's process is still alive, so reopening it shows the same state); back in decorate mode with the spot menu open closes the menu, then decorate mode (needs owned decorations; the phone's fresh database has none, so this part may stay unverified).
 
+7. **Review fixes: dev-network and back-button notes** (added after review). Docs only.
+   - S-1 (security, nit): `CLAUDE.md` → Commands, Android line: run phone dev sessions only on a trusted network, because the dev server serves the page over plain HTTP on the Mac's Wi-Fi address and the debug build accepts cleartext. Release builds are unaffected.
+   - F-3 (feature, nit): `docs/ARCHITECTURE.md` → Android → Back button: re-check "back with nothing open backgrounds the app" after any Tauri or Android Gradle plugin upgrade, since it relies on Tauri's fallback calling `onBackPressed()`.
+   - F-2 (feature, nit) is accepted as built: a tap sets a chart selection and doesn't toggle it (a toggle would fight the tap's own `mouseenter`). Noted in the PR, no change.
+   - F-1 (feature, should-fix) is a manual check, not code: with beans on the phone, Shop → Buy → back cancels "Confirm?" and keeps the shop open, then back closes it. It goes on the user's review checklist in the PR.
+   - **Tests:** none new: docs only.
+   - **Check:** builder gate; the two sentences read correctly.
+
 ## Dependencies
 
 None. No npm or cargo packages are added. Toolchain only, outside the repo: Android Studio (with SDK, Platform-Tools, NDK and its bundled JDK), installed by the user; the `aarch64-linux-android` Rust target.
