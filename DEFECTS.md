@@ -32,6 +32,7 @@ Each item: what's wrong, where, and how to see it.
 - [ ] **`csp` is `null` in `src-tauri/tauri.conf.json`.** The webview has no content security policy, so for the TV artwork the Rust `https://i.scdn.co/` prefix check is the only limit on where the image loads from. A later hardening could set `img-src 'self' data: https://i.scdn.co https://i.ytimg.com`; test it against the cafe art, fonts and the YouTube thumbnail first. Raised by the security review, 2026-12-05.
 
 ### Android
+- [ ] **The Settings card runs off the right edge of the phone screen.** It has a margin on the left and none on the right, so its right border is cut off (seen on a Galaxy S24+, 1080 px wide, in portrait). Likely the `.editor` width or margins in `src/App.css` at narrow widths. Check the other cream-card dialogs too. Found 2026-12-09 during 8a step 4.
 - [ ] **The page console logs "notification.is_permission_granted not allowed" at startup on Android.** The notification plugin's own script asks for the permission state, and `src-tauri/capabilities/mobile.json` grants only `core:default`. Harmless today (there are no alerts on Android yet), and it belongs to 8b, which requests the notification permission anyway: add the notification plugin's permissions to `mobile.json` then. See it in `adb logcat` under `Tauri/Console`. Found 2026-12-09 during 8a.
 
 ### Accessibility

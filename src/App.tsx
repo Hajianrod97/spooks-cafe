@@ -5,6 +5,7 @@ import { Chalkboard } from "./cafe/Chalkboard";
 import { Scene } from "./cafe/Scene";
 import { MusicBar } from "./MusicBar";
 import { NotePrompt } from "./NotePrompt";
+import { IS_MOBILE } from "./platform";
 import { SessionsDialog } from "./SessionsDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { ShopDialog } from "./cafe/ShopDialog";
@@ -57,7 +58,9 @@ function App() {
         task={activeTask}
         onAction={call}
         onSettings={() => setShowSettings(true)}
-        music={music.music}
+        // The phone has no music (it drives the Mac's Spotify and a hidden YouTube window), so
+        // Spook wears no notes and the TV stays the drawn prop.
+        music={IS_MOBILE ? null : music.music}
         shop={shop}
         onShop={() => setShowShop(true)}
         onError={(e) => setError(String(e))}
@@ -65,7 +68,7 @@ function App() {
 
       <div className="below">
         {onBreak && <NotePrompt />}
-        <MusicBar {...music} />
+        {!IS_MOBILE && <MusicBar {...music} />}
 
         {(error || tickError) && <p className="error">{error || tickError}</p>}
 

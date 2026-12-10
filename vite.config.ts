@@ -7,6 +7,9 @@ const host = process.env.TAURI_DEV_HOST;
 // https://vite.dev/config/
 export default defineConfig(() => ({
   plugins: [react()],
+  // TAURI_ENV_PLATFORM tells the page it's a phone build (src/platform.ts). The TAURI_ENV_*
+  // values are the build's platform, arch and debug flag: nothing secret.
+  envPrefix: ["VITE_", "TAURI_ENV_"],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
