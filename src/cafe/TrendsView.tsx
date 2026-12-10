@@ -90,8 +90,13 @@ function TaskTrends({ tasks }: { tasks: TaskTrend[] }) {
                   const r = Math.min(4, h);
                   return (
                     // biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the keyboard picks weeks through the focusable list
-                    // biome-ignore lint/suspicious/noArrayIndexKey: the index is the week's fixed position
-                    <g key={i} onMouseEnter={() => setPicked({ task: ti, week: i })}>
+                    <g
+                      // biome-ignore lint/suspicious/noArrayIndexKey: the index is the week's fixed position
+                      key={i}
+                      onMouseEnter={() => setPicked({ task: ti, week: i })}
+                      // A tap picks too, for touch screens (sets, so the tap's own mouseenter agrees).
+                      onClick={() => setPicked({ task: ti, week: i })}
+                    >
                       {/* The whole slot is the hover target, not just the (maybe tiny) bar. */}
                       <rect
                         x={x - 2}

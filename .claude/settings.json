@@ -34,6 +34,9 @@
       }
     ]
   },
+  "env": {
+    "BUILDER_AUTONOMY": "1"
+  },
   "enabledPlugins": {
     "builder@harness": true
   },

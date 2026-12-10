@@ -158,6 +158,12 @@ fn observe(app: &AppHandle, f: impl FnOnce(&mut Music)) -> Option<MusicSnapshot>
 /// Background loop: closes an idle YouTube player, and while Spotify is the service keeps our
 /// state in step with the app, since you can pause, skip or change volume in Spotify itself.
 pub fn spawn_watcher(app: AppHandle) {
+    // A phone has neither Spotify's AppleScript nor a YouTube player window. A phone whose saved
+    // service is Spotify would otherwise start a failing `osascript` every few seconds. `cfg!`
+    // rather than `#[cfg]` keeps the loop compiled, so nothing it uses becomes dead code there.
+    if cfg!(mobile) {
+        return;
+    }
     std::thread::spawn(move || loop {
         std::thread::sleep(spotify::POLL);
         youtube::close_if_idle(&app);
@@ -197,6 +203,8 @@ pub fn set_playing(app: &AppHandle, playing: bool) -> Result<MusicSnapshot> {
     })
 }
 
+/// Only the menu bar toggles playback without the page.
+#[cfg(desktop)]
 pub fn toggle(app: &AppHandle) -> Result<MusicSnapshot> {
     set_playing(app, !current(app).playing)
 }

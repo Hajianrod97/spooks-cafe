@@ -168,6 +168,7 @@ export function TaskEditor({ task, canArchive, onClose, onSaved }: Props) {
           </button>
           <button type="submit">Save</button>
         </div>
+        {task && !canArchive && <p className="hint touch-hint">Can't archive during this task's focus block</p>}
       </form>
     </dialog>
   );

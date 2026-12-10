@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged into debug builds only. A dev build loads its page from the Vite server on the Mac,
+     and Android 17 blocks apps targeting SDK 37 from the local network without this permission.
+     A release build bundles its page and never needs the LAN, so it doesn't ask for this. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+</manifest>

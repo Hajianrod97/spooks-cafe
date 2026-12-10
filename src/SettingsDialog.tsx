@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { IS_MOBILE } from "./platform";
 import type { SceneTime, Settings } from "./types";
 import { useModal } from "./useModal";
 
@@ -34,6 +35,8 @@ const SCENE_TIMES: [SceneTime, string][] = [
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const hourLabel = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
+// All desktop-only: a phone has no window stacking or login item, and its alert sound is set in
+// Android's notification settings (8b).
 const TOGGLES: [ToggleKey, string, string?][] = [
   ["chime", "Chime when a phase ends"],
   ["alwaysOnTop", "Keep window on top"],
@@ -50,6 +53,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
   // Re-checked when the sign-in window closes, since that's when the login may have changed.
   useEffect(() => {
+    if (IS_MOBILE) return; // no music on the phone
     const check = () => invoke<boolean>("youtube_signed_in").then(setSignedIn, () => setSignedIn(false));
     check();
     const unlisten = listen("youtube-auth", check);
@@ -109,19 +113,20 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               <p className="hint">Tasks with their own override keep it. Applies from the next block.</p>
             </fieldset>
 
-            {TOGGLES.map(([key, label, hint]) => (
-              <label key={key} className="toggle">
-                <input
-                  type="checkbox"
-                  checked={settings[key]}
-                  onChange={(e) => setSettings({ ...settings, [key]: e.target.checked })}
-                />
-                <span>
-                  {label}
-                  {hint && <span className="hint"> · {hint}</span>}
-                </span>
-              </label>
-            ))}
+            {!IS_MOBILE &&
+              TOGGLES.map(([key, label, hint]) => (
+                <label key={key} className="toggle">
+                  <input
+                    type="checkbox"
+                    checked={settings[key]}
+                    onChange={(e) => setSettings({ ...settings, [key]: e.target.checked })}
+                  />
+                  <span>
+                    {label}
+                    {hint && <span className="hint"> · {hint}</span>}
+                  </span>
+                </label>
+              ))}
             <fieldset className="scene-settings">
               <legend>Scene</legend>
               <label>
@@ -157,22 +162,24 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               <p className="hint">Each lasts until the next starts; night runs past midnight to morning.</p>
             </fieldset>
 
-            <fieldset>
-              <legend>Music</legend>
-              <div className="signin">
-                {signedIn && <span>✓ Signed in to YouTube</span>}
-                <button
-                  type="button"
-                  disabled={signedIn === null}
-                  onClick={() => invoke("youtube_sign_in").catch((e) => setError(String(e)))}
-                >
-                  {signedIn ? "Switch account" : "Sign in to YouTube"}
-                </button>
-              </div>
-              {!signedIn && (
-                <p className="hint">Once, so YouTube Premium plays ad-free. Close the window when you're done.</p>
-              )}
-            </fieldset>
+            {!IS_MOBILE && (
+              <fieldset>
+                <legend>Music</legend>
+                <div className="signin">
+                  {signedIn && <span>✓ Signed in to YouTube</span>}
+                  <button
+                    type="button"
+                    disabled={signedIn === null}
+                    onClick={() => invoke("youtube_sign_in").catch((e) => setError(String(e)))}
+                  >
+                    {signedIn ? "Switch account" : "Sign in to YouTube"}
+                  </button>
+                </div>
+                {!signedIn && (
+                  <p className="hint">Once, so YouTube Premium plays ad-free. Close the window when you're done.</p>
+                )}
+              </fieldset>
+            )}
           </>
         )}
 

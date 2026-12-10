@@ -19,6 +19,7 @@ Tauri 2 · Rust · React + TypeScript (Vite) · SQLite via rusqlite. The shell i
 - Frontend tests: `npm test` (Vitest, `*.test.ts` next to the code).
 - Frontend format and lint: `npm run format` (writes), `npm run lint`. Biome skips `src/assets/` (generated).
 - Regenerate art: `node design/spook/build.mjs`, `node design/cafe/build.mjs`, `node design/shop/build.mjs`.
+- Android (needs `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME` from `~/.config/fish/conf.d/android.fish`): `npm run tauri android dev` runs on the phone; `npm run tauri android build -- --apk --debug --target aarch64` builds a debug APK. The Mac checks above still gate every change. After a fresh install (or an uninstall), grant the dev build's local network permission once, or the page won't load ("Webpage not available"): `adb shell pm grant dev.lofifocus.app android.permission.ACCESS_LOCAL_NETWORK`. The phone is reached by wireless debugging, so it must be on the Mac's Wi-Fi; `adb mdns services` finds it and `adb connect <ip:port>` attaches it. Run phone dev sessions only on a trusted network such as home Wi-Fi: the dev server serves the page over plain HTTP on the Mac's network address, and the debug build accepts it (release builds bundle the page and aren't affected).
 - Dev DB helpers: `npm run db:clear-sessions`, `npm run db:grant-beans` (dev DB only).
 - Install the real app: `npm run release:install`. **User only.** It replaces the app in /Applications and touches the release DB.
 

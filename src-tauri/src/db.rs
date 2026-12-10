@@ -25,10 +25,23 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/011_shop.sql"),
 ];
 
-pub fn open(app: &AppHandle) -> Result<Db> {
+/// Where the database file lives.
+#[cfg(desktop)]
+fn data_dir(app: &AppHandle) -> Result<std::path::PathBuf> {
     // The app was called Lofi Focus when this folder was created. It keeps that name so a
     // rename never strands existing data.
-    let dir = app.path().data_dir()?.join("Lofi Focus");
+    Ok(app.path().data_dir()?.join("Lofi Focus"))
+}
+
+/// Where the database file lives. Android gives each app its own private folder, and it's the
+/// only place the app can write.
+#[cfg(mobile)]
+fn data_dir(app: &AppHandle) -> Result<std::path::PathBuf> {
+    Ok(app.path().app_data_dir()?)
+}
+
+pub fn open(app: &AppHandle) -> Result<Db> {
+    let dir = data_dir(app)?;
     std::fs::create_dir_all(&dir)?;
 
     let mut conn = Connection::open(dir.join(FILE_NAME))?;

@@ -59,6 +59,25 @@ Statuses marked *(inferred)* were reconstructed during adoption on 2026-12-03. C
 - [ ] 7c Cafe shop: beans, hats, decorations. `verified`
 - [x] 7d Spotify artwork on the TV. `done`. Branch `feat/spotify-tv-artwork` (PR #2, merged).
 
+## v0.8: Android port (cafe only)
+
+Designed in a grilling round on 2026-12-09 (`SPEC.md` → Future). Three features on separate branches, each through `/feature` with a plan and the user committing after each step. The Mac build must stay unchanged after every step (`cargo test`, `cargo fmt --check`, `npm test`, `npm run lint`, and the Mac app still runs).
+
+- [ ] 8a Scaffold and the cafe on the phone. `built`. Branch `feat/android-scaffold`. Foreground-only timer; runs on the user's phone (Galaxy S24+, Android 17) over wireless debugging. Not yet checked by the user on the Mac or the phone.
+  - Toolchain (Android Studio, SDK and NDK, JDK, Rust targets, `tauri android init`). Small.
+  - Gate the desktop-only plugins and stub the tray on mobile. Small.
+  - Single-window handling and the mobile capability file. Small.
+  - DB path via `app_data_dir()`. Small.
+  - Hide the music bar on mobile. Small.
+  - Touch UI: tap-to-select, safe-area insets, bigger scene arrows, portrait lock, back button, icons. Medium.
+- [ ] 8b Background timer and alert. `planned`. `[hard]`: switch to Opus first. Tests first.
+  - End-timestamp model, recompute from the clock on open, scheduled phase-end notification, notification permission on the first Start focus. Large.
+  - The alert channel with its own CC0 chime and vibration. Small.
+- [ ] 8c Data safety and polish. `planned`
+  - Export that works on Android. Small to medium.
+  - Check Android Auto Backup for a sideloaded app. Small.
+  - Release signing and Google's developer verification route, once the phone cafe has data worth keeping. Small to medium.
+
 ## Next versions (designed with the user first)
 
 From `SPEC.md` → Future:
@@ -66,6 +85,8 @@ From `SPEC.md` → Future:
 - Decorating, fleshed out: paintings, more items and slots, a placement editor
 - Spook's poses, updated
 - Sound effects
+- Ongoing countdown notification on the phone (needs a foreground service), from the Android port.
+- The wider platform for the user's daily-life apps: parked until the first Android checkpoint (v0.8, feature 1), then a grilling round.
 
 **Open decision:** where the all-time total is shown (deferred from 4e to the overall UI design).
 
