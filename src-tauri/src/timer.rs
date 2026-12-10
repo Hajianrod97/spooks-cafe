@@ -322,7 +322,8 @@ fn save(app: &AppHandle, timer: &Timer) -> Result<Snapshot> {
     Ok(timer.snapshot())
 }
 
-/// Builds the timer at launch, restoring whatever was running before quit or crash (paused).
+/// Builds the timer at launch, restoring whatever was running before quit or crash. The Mac
+/// restores it paused; the phone catches it up with the clock.
 pub fn restore(db: &Db) -> Result<TimerState> {
     let state = TimerState::default();
     let conn = db.0.lock().unwrap();
