@@ -70,7 +70,7 @@ Designed in a grilling round on 2026-12-09 (`SPEC.md` → Future). Three feature
   - DB path via `app_data_dir()`. Small.
   - Hide the music bar on mobile. Small.
   - Touch UI: tap-to-select, safe-area insets, bigger scene arrows, portrait lock, back button, icons. Medium.
-- [ ] 8b Background timer and alert. `planned`. `[hard]`: switch to Opus first. Tests first.
+- [ ] 8b Background timer and alert. `built`. Branch `feat/android-background-timer`. `[hard]`: switch to Opus first. Tests first. The Rust logic is tested on the Mac; the alert, chime, vibration and catch-up are not yet checked on the phone.
   - End-timestamp model, recompute from the clock on open, scheduled phase-end notification, notification permission on the first Start focus. Large.
   - The alert channel with its own CC0 chime and vibration. Small.
 - [ ] 8c Data safety and polish. `planned`
