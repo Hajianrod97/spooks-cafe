@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useBackClose } from "../useBackClose";
 
 export interface PickItem {
   key: string;
@@ -28,6 +29,8 @@ export function PickMenu({ label, items, style, onClose }: Props) {
   // Kept in a ref so a new `onClose` each render doesn't rerun the effect (and refocus).
   const close = useRef(onClose);
   close.current = onClose;
+  // Opened after Decorate mode, so back closes the menu first, like Esc.
+  useBackClose(() => close.current());
 
   useEffect(() => {
     const returnTo = document.activeElement as HTMLElement | null;

@@ -6,6 +6,7 @@ import { DecorateSpots } from "./DecorateSpots";
 import { MOCHI_SCALE, MOCHI_SPOTS, mochiArt } from "./mochi";
 import { PickMenu } from "./PickMenu";
 import { CATALOGUE, SLOTS, hatArt, itemById, type Slot } from "./shop";
+import { useBackClose } from "../useBackClose";
 import { useSettings } from "../useSettings";
 import { useWindowVisible } from "../useWindowVisible";
 import { SCENES, type SceneArt } from "./scenes";
@@ -134,6 +135,7 @@ export function Scene({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [decorating]);
+  useBackClose(() => setDecorating(false), decorating);
 
   // A saved scene that doesn't exist (yet) falls back to the counter.
   const index = Math.max(
