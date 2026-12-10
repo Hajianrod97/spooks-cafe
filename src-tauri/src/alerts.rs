@@ -1,6 +1,7 @@
 #[cfg(desktop)]
 use std::process::Command;
 
+use tauri::plugin::PermissionState;
 use tauri::AppHandle;
 use tauri_plugin_notification::NotificationExt;
 #[cfg(any(mobile, test))]
@@ -113,6 +114,31 @@ pub fn schedule(app: &AppHandle, upcoming: Vec<Upcoming>) {
     }
 }
 
+/// The three answers the page cares about. Android's "ask again with a reason" is still a question.
+fn permission_name(state: PermissionState) -> &'static str {
+    match state {
+        PermissionState::Granted => "granted",
+        PermissionState::Denied => "denied",
+        PermissionState::Prompt | PermissionState::PromptWithRationale => "prompt",
+    }
+}
+
+/// Whether alerts may be shown, without asking. The Mac never needs the answer, so only the
+/// phone's page calls this.
+#[tauri::command]
+pub fn notification_permission(app: AppHandle) -> crate::error::Result<&'static str> {
+    let state = app.notification().permission_state().map_err(|e| crate::error::Error::External(e.to_string()))?;
+    Ok(permission_name(state))
+}
+
+/// Shows Android's permission dialog and waits for the answer. `async` so it runs off the main
+/// thread: the dialog needs that thread free to appear, and this call blocks until it's answered.
+#[tauri::command]
+pub async fn request_notification_permission(app: AppHandle) -> crate::error::Result<&'static str> {
+    let state = app.notification().request_permission().map_err(|e| crate::error::Error::External(e.to_string()))?;
+    Ok(permission_name(state))
+}
+
 /// Android only: creates the channel the scheduled alerts post to, with the app's own chime and
 /// vibration. Creating it again is harmless, so it runs at every launch.
 #[cfg(target_os = "android")]
@@ -158,6 +184,14 @@ mod tests {
         };
         assert_eq!(date.unix_timestamp(), when.timestamp());
         assert!(allow_while_idle && !repeating);
+    }
+
+    #[test]
+    fn ask_again_with_a_reason_still_counts_as_a_question() {
+        assert_eq!(permission_name(PermissionState::Granted), "granted");
+        assert_eq!(permission_name(PermissionState::Denied), "denied");
+        assert_eq!(permission_name(PermissionState::Prompt), "prompt");
+        assert_eq!(permission_name(PermissionState::PromptWithRationale), "prompt");
     }
 
     #[test]

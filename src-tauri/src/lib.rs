@@ -121,6 +121,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            alerts::notification_permission,
+            alerts::request_notification_permission,
             tasks::list_tasks,
             tasks::create_task,
             tasks::update_task,

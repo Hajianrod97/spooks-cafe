@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Task } from "./types";
+import { AlertNote } from "./AlertNote";
 import { Chalkboard } from "./cafe/Chalkboard";
 import { Scene } from "./cafe/Scene";
 import { MusicBar } from "./MusicBar";
@@ -69,6 +70,7 @@ function App() {
       <div className="below">
         {onBreak && <NotePrompt />}
         {!IS_MOBILE && <MusicBar {...music} />}
+        {IS_MOBILE && <AlertNote phase={timer.phase} />}
 
         {(error || tickError) && <p className="error">{error || tickError}</p>}
 
