@@ -4,18 +4,17 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-Idle. Last finished: 8a and 8b (Android scaffold, background timer and alerts), both merged and now checked on the Mac and the phone. The repo moved to builder's file layout on `chore/file-layout` (committed; its PR and merge are the user's). Nothing blocks the next step.
+Idle. Last finished: `fix/dialog-card-overflow` (#14), built and waiting for its phone check (see Verification backlog). Before that: 8a and 8b (Android scaffold, background timer and alerts), merged and checked on the Mac and the phone. The repo is on builder's file layout (merged in #15). Nothing blocks the next step.
 
 ## Verification backlog
 
-Nothing waiting.
+- `fix/dialog-card-overflow` (#14) `[you]`: on the S24+ (`npm run tauri android dev`), the Settings, Sessions and Shop cards each show a full border with a gutter on both sides.
 
 ## Next
 
-1. `/fix #14`: the Settings card runs off the phone's right edge.
-2. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
-3. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #11 to #13 (accessibility).
+1. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
+2. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
+3. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #11 to #13 (accessibility).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
