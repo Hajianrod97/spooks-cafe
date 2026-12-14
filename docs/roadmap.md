@@ -4,11 +4,11 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-Idle. Last finished: `fix/dialog-card-overflow` (#14), built and waiting for its phone check (see Verification backlog). Before that: 8a and 8b (Android scaffold, background timer and alerts), merged and checked on the Mac and the phone. The repo is on builder's file layout (merged in #15). Nothing blocks the next step.
+Idle on `master`. Last finished: `fix/dialog-card-overflow` (#14, PR #16, merged): the cream dialog cards now fit narrow screens, checked on the S24+. It added the project's first layout test, `src/dialogFit.test.ts`, which drives the installed Chrome (Mac only; skipped without it). Before that: 8a and 8b (Android scaffold, background timer and alerts). Nothing blocks the next step.
 
 ## Verification backlog
 
-- `fix/dialog-card-overflow` (#14) `[you]`: on the S24+ (`npm run tauri android dev`), the Settings, Sessions and Shop cards each show a full border with a gutter on both sides.
+Nothing waiting.
 
 ## Next
 
