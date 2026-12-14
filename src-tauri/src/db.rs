@@ -23,6 +23,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/009_todo_ticks.sql"),
     include_str!("../migrations/010_week_targets.sql"),
     include_str!("../migrations/011_shop.sql"),
+    include_str!("../migrations/012_timer_ends_at.sql"),
 ];
 
 /// Where the database file lives.

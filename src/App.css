@@ -366,6 +366,31 @@ button.icon:hover {
   padding: 0.6em 1.2em;
 }
 
+/* Phone only: why alerts need a permission, with Allow / Not now, or that they're off. Literal
+   colours, because --ink and --cream are scoped to the components that define them. */
+.alert-note {
+  max-width: 560px;
+  margin: 0 auto 1rem;
+  font-size: 0.9em;
+}
+.alert-note p {
+  margin: 0 0 0.5rem;
+}
+.alert-note-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.alert-note button {
+  min-height: 40px;
+  padding: 0 18px;
+  color: #3e3a6e;
+  background: #fff8ec;
+  border: 3px solid #3e3a6e;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 /* The music strip: a dark radio under the scene, same width as the chalkboard. */
 .music {
   --ink: #3e3a6e;
