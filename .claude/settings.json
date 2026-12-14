@@ -40,5 +40,9 @@
   "enabledPlugins": {
     "builder@harness": true
   },
-  "effortLevel": "high"
+  "effortLevel": "high",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
 }
