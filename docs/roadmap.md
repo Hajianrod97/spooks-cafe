@@ -56,5 +56,5 @@ Designed 2026-12-09 (`docs/spec.md` → Android). The Mac build must stay unchan
 
 - `done` **chore/biome-vitest:** frontend format, lint and tests (PR #1)
 - `done` **chore/rustfmt**, **fix/csp-hardening:** Rust formatting and a content security policy
-- `planned` **chore/file-layout:** move to builder's file layout (this branch)
+- `done` **chore/file-layout:** moved to builder's file layout
 - `planned` **chore/why-comments:** technical reasons into code comments
