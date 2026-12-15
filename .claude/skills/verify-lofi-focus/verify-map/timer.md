@@ -5,7 +5,7 @@ A user picks a task, starts a focus block, and the one global timer counts it do
 ## Sub-features
 
 - `timer-focus`: picking a task and pressing Start focus begins a focus block for that task. Last proven: never
-- `timer-complete`: a block that runs out is logged as a completed session, pays beans, and the break starts by itself. Last proven: never
+- `timer-complete`: a block that runs out is logged as a completed session, pays beans, and the break starts by itself. Last proven: 2026-12-14 98198c1
 - `timer-pause`: Pause stops the clock and nothing is logged; Resume carries on. Last proven: never
 - `timer-discard`: Discard ends a focus block early, logs the whole minutes done (not a completed block), and goes idle. Last proven: never
 - `timer-end-break`: End break during a break goes idle without logging; the next focus waits for a click. Last proven: never
