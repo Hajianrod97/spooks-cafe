@@ -12,7 +12,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const RUN = `${ROOT}/.verify-run`;
 const DB = `${RUN}/home/Library/Application Support/Lofi Focus/lofi-focus-dev.db`;
 const SESSION_FILE = `${RUN}/session`;
-const BASE = "http://127.0.0.1:4445";
+const PORT_FILE = `${RUN}/port`;
 const ELEMENT_KEY = "element-6066-11e4-a52e-4f735466cecf";
 const KEYS = {
   Escape: "", Enter: "", Tab: "", Backspace: "", Space: " ",
@@ -20,8 +20,14 @@ const KEYS = {
   Home: "", End: "",
 };
 
+// The port is chosen per run by launch.sh; without its file there is no run to talk to.
+function base() {
+  if (!existsSync(PORT_FILE)) throw new Error("no run is live (no .verify-run/port): run scripts/launch.sh");
+  return `http://127.0.0.1:${readFileSync(PORT_FILE, "utf8").trim()}`;
+}
+
 async function wd(method, path, body) {
-  const res = await fetch(BASE + path, {
+  const res = await fetch(base() + path, {
     method,
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),

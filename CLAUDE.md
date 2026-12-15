@@ -34,7 +34,7 @@ Only what isn't in `package.json`, `Cargo.toml` or `builder-checks`:
 - Every Spook-following `top` / `left` in `src/cafe/cafe.css` must add `--spook-drop` / `--spook-shift`.
 - Shop ids in `src-tauri/src/shop.rs` must match `src/cafe/shop.ts`. The outside lettering in `src/cafe/scenes.ts` must match `AFRAME` in `design/cafe/build.mjs`.
 - The timer's sleep detection (`timer.rs`) is Mac-only. On Android the timer counts by the clock (`ends_at`) and `catch_up` settles it; don't re-add sleep pausing there.
-- The `webdriver` cargo feature serves an unauthenticated automation port (4445) and a `compile_error!` in `lib.rs` refuses it in release and Android builds. Only the verify skill enables it; never add it to `tauri dev`, `tauri build` or the Android build.
+- The `webdriver` cargo feature serves an unauthenticated automation port (random per run, in `.verify-run/port`; the plugin does no Host or Origin check, so a random port only makes a DNS-rebinding page's job harder) and a `compile_error!` in `lib.rs` refuses it in release and Android builds. Only the verify skill enables it; never add it to `tauri dev`, `tauri build` or the Android build.
 - The CSP in `src-tauri/tauri.conf.json` applies to built apps only; `tauri dev` loads the Vite server, so a blocked resource shows up only in a build. A new remote image host must be added to `img-src` and checked in a build.
 - In dev, notification and Automation permissions show up under Terminal or VS Code. Test permissions in the built app.
 - Charts never rely on color alone, because the task colors fail color-blind separation.

@@ -20,7 +20,8 @@ Before driving a feature, read `verify-map/README.md`, then the feature's page. 
 From empty data: it builds into `src-tauri/target/verify` (a few seconds when warm, minutes on a cold checkout: allow a 10-minute timeout), starts Vite on port 1420 and the app with `HOME=.verify-run/home` (fresh database, seed tasks, 0 beans, idle, the Counter scene) and `LOFI_FAST=1`, then turns the chime off through Settings. It prints `READY:` with the pids when the page has rendered and the backend answered. Redirect its output to a file rather than piping it.
 
 - A real window opens on the user's screen and a second menu bar icon appears. Say so if it matters; never touch the user's own Spook's Cafe window.
-- It refuses, starting nothing, if port 1420 or 4445 is already in use: that is the user's own `tauri dev` or something else's, not ours. **Never drive an instance this skill didn't start.**
+- It refuses, starting nothing, if port 1420 is already in use or a run is already live: that is the user's own `tauri dev` or something else's, not ours. **Never drive an instance this skill didn't start.**
+- The app's WebDriver server listens on a random port in 30000–39999 chosen per run (written to `.verify-run/port`; the scripts read it, and `READY:` prints it). It is unauthenticated and the plugin does no Host or Origin check, so for the minutes a run is live a web page in the user's browser using DNS rebinding could in principle reach it. The random port makes that harder, not impossible, and the data it can reach is the run's isolated copy; this is why you never press Play music (it would drive the user's real Spotify). Clean up promptly.
 - The data is isolated through `HOME`, with one leak: the page's `localStorage` (the open chalkboard tab and Report view) lives in `~/Library/WebKit/lofi-focus/`, shared with the user's own `tauri dev` runs. Always click the tab you need. Never press Play music.
 
 ## Doctor
@@ -29,7 +30,7 @@ From empty data: it builds into `src-tauri/target/verify` (a few seconds when wa
 .claude/skills/verify-lofi-focus/scripts/doctor.sh
 ```
 
-Read-only. Prints OK or FAIL per line and exits 1 on any FAIL. It checks that both processes are ours, that port 4445 belongs to the app and 1420 to Vite, that the app's open database is under `.verify-run/home`, that the app source is unchanged since launch, and that WebDriver is ready. Run it before the first drive and after anything surprising. On any FAIL, run `cleanup.sh` and `launch.sh` again rather than drive.
+Read-only. Prints OK or FAIL per line and exits 1 on any FAIL. It checks that both processes are ours, that the run's WebDriver port belongs to the app and 1420 to Vite, that the app's open database is under `.verify-run/home`, that the app source is unchanged since launch, and that WebDriver is ready. Run it before the first drive and after anything surprising. On any FAIL, run `cleanup.sh` and `launch.sh` again rather than drive.
 
 ## Drive
 

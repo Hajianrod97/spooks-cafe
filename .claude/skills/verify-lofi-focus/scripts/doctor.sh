@@ -19,7 +19,13 @@ VITE=$(cat "$RUN/vite.pid")
 if alive "$APP" && [[ "$(cmdline "$APP")" == *"$BIN"* ]]; then ok "app is up (pid $APP, the verify build)"; else fail "app pid $APP is not running our verify build"; fi
 if alive "$VITE" && [[ "$(cmdline "$VITE")" == *"node_modules/.bin/vite"* ]]; then ok "vite is up (pid $VITE)"; else fail "vite pid $VITE is not running"; fi
 
-[ "$(listener $WD_PORT)" = "$APP" ] && ok "port $WD_PORT (WebDriver) is the app's" || fail "port $WD_PORT is not owned by the app (owner: '$(listener $WD_PORT)')"
+if [ -z "$WD_PORT" ]; then
+  fail "no WebDriver port recorded in $RUN/port"
+elif [ "$(listener "$WD_PORT")" = "$APP" ]; then
+  ok "port $WD_PORT (WebDriver) is the app's"
+else
+  fail "port $WD_PORT is not owned by the app (owner: '$(listener "$WD_PORT")')"
+fi
 [ "$(listener $VITE_PORT)" = "$VITE" ] && ok "port $VITE_PORT (page) is our vite's" || fail "port $VITE_PORT is not owned by our vite (owner: '$(listener $VITE_PORT)')"
 
 # The proof that the data is isolated: the open database is under the run's folder.

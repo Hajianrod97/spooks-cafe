@@ -24,13 +24,11 @@ for name in app vite; do
     exit 1
   fi
 done
-for port in $VITE_PORT $WD_PORT; do
-  pid=$(listener "$port")
-  if [ -n "$pid" ]; then
-    echo "FAIL: port $port is already in use by pid $pid ($(cmdline "$pid")). It isn't ours, so nothing was started and nothing was touched." >&2
-    exit 1
-  fi
-done
+pid=$(listener $VITE_PORT)
+if [ -n "$pid" ]; then
+  echo "FAIL: port $VITE_PORT is already in use by pid $pid ($(cmdline "$pid")). It isn't ours, so nothing was started and nothing was touched." >&2
+  exit 1
+fi
 [ -x "$ROOT/node_modules/.bin/vite" ] || { echo "FAIL: no node_modules; run npm install first." >&2; exit 1; }
 
 rm -rf "$RUN"
@@ -38,6 +36,18 @@ mkdir -p "$RUN/home"
 READY=0
 # From here on we own things, so a failure tears down exactly what this run started.
 trap '[ "$READY" = 1 ] || { echo "launch failed: tearing down" >&2; "$HERE/cleanup.sh" >&2 || true; }' EXIT
+
+# A random port per run, not a fixed well-known one. The plugin answers any request that reaches
+# it (no Host or Origin check), so a DNS-rebinding web page could drive the app while a run is
+# live. A random port makes that page's job harder, not impossible; what it could reach is this
+# run's isolated copy of the data.
+for _ in $(seq 1 50); do
+  WD_PORT=$((30000 + RANDOM % 10000))
+  [ -z "$(listener $WD_PORT)" ] && break
+  WD_PORT=
+done
+[ -n "$WD_PORT" ] || { echo "FAIL: found no free port in 30000-39999" >&2; exit 1; }
+echo "$WD_PORT" >"$RUN/port"
 
 echo "building (incremental; the first build in a fresh checkout takes minutes)..."
 if ! (cd "$ROOT/src-tauri" && CARGO_TARGET_DIR="$ROOT/src-tauri/target/verify" cargo build --features webdriver) >"$RUN/build.log" 2>&1; then
@@ -60,7 +70,7 @@ done
 
 # HOME points at the run's folder, so the database, window state and any login item land there.
 # cargo above kept the real HOME, which it needs.
-APP_ENV=(HOME="$RUN/home")
+APP_ENV=(HOME="$RUN/home" TAURI_WEBDRIVER_PORT="$WD_PORT")
 [ "$REALTIME" = 1 ] || APP_ENV+=(LOFI_FAST=1)
 cd "$ROOT/src-tauri"
 # `env` execs nohup, which execs the binary, so `$!` stays the app's own pid.
