@@ -18,6 +18,7 @@ Only what isn't in `package.json`, `Cargo.toml` or `builder-checks`:
 - Android needs `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME` from `~/.config/fish/conf.d/android.fish`. `npm run tauri android dev` runs on the phone; `npm run tauri android build -- --apk --debug --target aarch64` builds a debug APK. The Mac checks still gate every change.
 - After a fresh install (or an uninstall) of the Android dev build, grant local network access once or the page won't load ("Webpage not available"): `adb shell pm grant dev.lofifocus.app android.permission.ACCESS_LOCAL_NETWORK`.
 - The phone is reached by wireless debugging, so it must be on the Mac's Wi-Fi. `adb mdns services` finds it and `adb connect <ip:port>` attaches it; the port changes between sessions. Run phone dev sessions only on a trusted network: the dev server serves the page over plain HTTP on the Mac's address and the debug build accepts it (release builds bundle the page).
+- Verify the real Mac app with the `verify-lofi-focus` skill (`.claude/skills/verify-lofi-focus/`): it builds into `src-tauri/target/verify` with the cargo feature `webdriver` and runs with `HOME` pointed at `.verify-run/home`, so it never touches your data or your running app.
 - **User only:** `npm run release:install` replaces the app in /Applications and touches the release DB.
 
 ## Critical gotchas
@@ -33,6 +34,7 @@ Only what isn't in `package.json`, `Cargo.toml` or `builder-checks`:
 - Every Spook-following `top` / `left` in `src/cafe/cafe.css` must add `--spook-drop` / `--spook-shift`.
 - Shop ids in `src-tauri/src/shop.rs` must match `src/cafe/shop.ts`. The outside lettering in `src/cafe/scenes.ts` must match `AFRAME` in `design/cafe/build.mjs`.
 - The timer's sleep detection (`timer.rs`) is Mac-only. On Android the timer counts by the clock (`ends_at`) and `catch_up` settles it; don't re-add sleep pausing there.
+- The `webdriver` cargo feature serves an unauthenticated automation port (random per run, in `.verify-run/port`; the plugin does no Host or Origin check, so a random port only makes a DNS-rebinding page's job harder) and a `compile_error!` in `lib.rs` refuses it in release and Android builds. Only the verify skill enables it; never add it to `tauri dev`, `tauri build` or the Android build.
 - The CSP in `src-tauri/tauri.conf.json` applies to built apps only; `tauri dev` loads the Vite server, so a blocked resource shows up only in a build. A new remote image host must be added to `img-src` and checked in a build.
 - In dev, notification and Automation permissions show up under Terminal or VS Code. Test permissions in the built app.
 - Charts never rely on color alone, because the task colors fail color-blind separation.

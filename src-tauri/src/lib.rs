@@ -60,6 +60,11 @@ pub fn show_main_window(app: &AppHandle) {
     announce_visible(app, true);
 }
 
+// The plugin serves WebDriver with no authentication: never in a release, and never on Android,
+// where it listens on every network interface and the phone dev session runs on shared Wi-Fi.
+#[cfg(all(feature = "webdriver", any(not(debug_assertions), target_os = "android")))]
+compile_error!("the `webdriver` feature is for desktop debug builds only (it serves an unauthenticated automation port)");
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder =
@@ -92,6 +97,12 @@ pub fn run() {
                 }
             }
         });
+
+    // A feature, not `cfg(debug_assertions)`: cargo resolves target-cfg dependencies without the
+    // profile, and a feature keeps the user's own `tauri dev` free of an open port. Only the
+    // verify-lofi-focus skill turns it on.
+    #[cfg(feature = "webdriver")]
+    let builder = builder.plugin(tauri_plugin_webdriver::init());
 
     builder
         .setup(|app| {

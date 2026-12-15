@@ -31,6 +31,8 @@ const MIGRATIONS: &[&str] = &[
 fn data_dir(app: &AppHandle) -> Result<std::path::PathBuf> {
     // The app was called Lofi Focus when this folder was created. It keeps that name so a
     // rename never strands existing data.
+    // The verify skill isolates its run by pointing `$HOME` elsewhere, which only works while this
+    // path follows `$HOME` (the resolver reads it). Change this and `doctor.sh` fails on purpose.
     Ok(app.path().data_dir()?.join("Lofi Focus"))
 }
 

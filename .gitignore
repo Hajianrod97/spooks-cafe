@@ -28,3 +28,7 @@ dist-ssr
 
 # builder harness state (local)
 .builder/
+
+# verify-lofi-focus skill: isolated run state and captured proof (local)
+.verify-run/
+.verify-evidence/
