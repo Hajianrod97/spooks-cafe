@@ -183,10 +183,16 @@ async function main() {
       break;
     case "sql": {
       if (!rest[0]) throw new Error("usage: sql '<select ...>'");
+      const query = rest.join(" ");
+      // A leading "." is a sqlite3 shell command (.shell, .backup, .output ...), not SQL.
+      if (query.trimStart().startsWith(".")) throw new Error("sql takes one SELECT; sqlite3 dot-commands are refused");
       if (!existsSync(DB)) throw new Error(`no verification database at ${DB}: is a run live?`);
-      // -readonly: this is a second view of the app's effects, never a way to change them.
+      // This is a second view of the app's effects, never a way to change them. -readonly only
+      // protects this one connection: the sqlite3 tool's own dot-commands and file functions
+      // (.shell, .backup, writefile()) still ran with it, so -safe turns those off too. An
+      // sqlite3 too old to know -safe errors out here rather than running unprotected.
       try {
-        out = execFileSync("sqlite3", ["-readonly", "-header", "-column", DB, rest.join(" ")], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trimEnd();
+        out = execFileSync("sqlite3", ["-readonly", "-safe", "-header", "-column", DB, query], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trimEnd();
       } catch (e) {
         throw new Error(String(e.stderr ?? e.message).trim());
       }

@@ -51,7 +51,7 @@ Elements are found by ARIA role and accessible name (the `aria-label`, else the 
 | `snap [--css <container>]` | One line per interactive element, `role "name" state`: the ARIA view of the screen. |
 | `shot <file.png>` | Screenshot of the window's page. |
 | `reload` | Reload the page (needed after anything written to the database from outside). |
-| `sql '<select …>'` | Read-only query of this run's database. |
+| `sql '<select …>'` | One read-only SELECT on this run's database. Dot-commands, `ATTACH` and file functions such as `writefile()` are refused. |
 
 Stable handles in this app: the chalkboard sections are `role=tab` (Menu, To-do, Report); dialogs are `dialog[open]` (Settings, New to-do, Cafe shop, the task editor, This week's sessions); a task is picked with the hidden radio `--role radio --name-has "LeetCode"`; the timer sign is `.sign-label` and `.sign-clock`, the controls are buttons named `Start focus`, `Pause`, `Resume`, `Discard`, `End break`, `Continue focus`. Run `snap` to see what is on screen rather than guessing.
 
