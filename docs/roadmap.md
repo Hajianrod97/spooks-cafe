@@ -57,3 +57,4 @@ Designed 2026-12-09 (`docs/spec.md` → Android). The Mac build must stay unchan
 - `done` **chore/rustfmt**, **fix/csp-hardening:** Rust formatting and a content security policy
 - `done` **chore/file-layout:** moved to builder's file layout
 - `planned` **chore/why-comments:** technical reasons into code comments
+- `built` **chore/verify-lofi-focus:** the `verify-lofi-focus` project skill (`.claude/skills/verify-lofi-focus/`): launches an isolated debug copy of the Mac app with a WebDriver server (cargo feature `webdriver`, never in release or Android builds), drives it through the real page and backend, captures evidence, cleans up. Verify map for the timer, tasks, to-dos, shop and report (25 sub-features; `timer-complete` proven). Can't observe sound, notifications, the menu bar, window chrome, trusted input or Android.
