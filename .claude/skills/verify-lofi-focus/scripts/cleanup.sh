@@ -15,14 +15,15 @@ if [ -f "$RUN/app.pid" ] && [ -f "$RUN/session" ] && [ "$(listener $WD_PORT)" = 
   curl -s --max-time 3 -X DELETE "http://127.0.0.1:$WD_PORT/session/$(cat "$RUN/session")" >/dev/null || true
 fi
 
-# A pid can be reused once its process dies, so match the command line before signalling. Never by name.
+# A pid can be reused once its process dies, so match the command line and the recorded start time
+# before signalling (see lib.sh `started`). Never by name.
 stop() {
   local name=$1 expect=$2 pid
   [ -f "$RUN/$name.pid" ] || return 0
   pid=$(cat "$RUN/$name.pid")
   alive "$pid" || return 0
-  if [[ "$(cmdline "$pid")" != *"$expect"* ]]; then
-    echo "pid $pid is no longer our $name (now: $(cmdline "$pid")); leaving it alone"
+  if [[ "$(cmdline "$pid")" != *"$expect"* || "$(started "$pid")" != "$(cat "$RUN/$name.start" 2>/dev/null)" ]]; then
+    echo "pid $pid is no longer our $name (now: $(cmdline "$pid"), started $(started "$pid")); leaving it alone"
     return 0
   fi
   kill "$pid"

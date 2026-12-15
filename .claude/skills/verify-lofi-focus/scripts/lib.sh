@@ -15,6 +15,19 @@ APP_PATHS=(src src-tauri index.html vite.config.ts package.json tsconfig.json)
 
 alive() { kill -0 "$1" 2>/dev/null; }
 cmdline() { ps -o command= -p "$1" 2>/dev/null || true; }
+# When a process started, as ps prints it. Recorded at launch and compared before any signal: once
+# a process dies its pid can go to a new one, and the command line alone can't tell ours from the
+# user's own `tauri dev` Vite, which runs the same `node_modules/.bin/vite` from this same checkout
+# (so even an absolute path would match). A reused pid has a different start time.
+started() { ps -o lstart= -p "$1" 2>/dev/null | sed 's/^ *//' || true; }
+
+# True while $RUN/<name>.pid is still the process launch.sh started: alive, running the expected
+# command, and started when we recorded.
+ours() {
+  local pid
+  pid=$(cat "$RUN/$1.pid" 2>/dev/null) || return 1
+  alive "$pid" && [[ "$(cmdline "$pid")" == *"$2"* ]] && [ "$(started "$pid")" = "$(cat "$RUN/$1.start" 2>/dev/null)" ]
+}
 # The pid listening on a TCP port, or nothing. An empty port must answer nothing: `lsof -iTCP:`
 # with no port would list every listener on the machine.
 listener() {

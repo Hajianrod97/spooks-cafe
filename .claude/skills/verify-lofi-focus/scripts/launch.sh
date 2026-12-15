@@ -62,6 +62,7 @@ fi
 cd "$ROOT"
 nohup node_modules/.bin/vite </dev/null >"$RUN/vite.log" 2>&1 &
 echo $! >"$RUN/vite.pid"
+started "$!" >"$RUN/vite.start"
 for _ in $(seq 1 60); do
   [ "$(listener $VITE_PORT)" = "$(cat "$RUN/vite.pid")" ] && break
   sleep 0.5
@@ -76,8 +77,21 @@ cd "$ROOT/src-tauri"
 # `env` execs nohup, which execs the binary, so `$!` stays the app's own pid.
 nohup env "${APP_ENV[@]}" "$BIN" </dev/null >"$RUN/app.log" 2>&1 &
 echo $! >"$RUN/app.pid"
+started "$!" >"$RUN/app.start"
 fingerprint >"$RUN/fingerprint"
 git -C "$ROOT" rev-parse HEAD >"$RUN/commit"
+
+# Drive only our own app: if something else took the port while we built, the app's server failed
+# to bind, and the commands below would go to a stranger. Wait for the app itself to own it.
+for _ in $(seq 1 120); do
+  [ "$(listener "$WD_PORT")" = "$(cat "$RUN/app.pid")" ] && break
+  sleep 0.5
+done
+if [ "$(listener "$WD_PORT")" != "$(cat "$RUN/app.pid")" ]; then
+  echo "FAIL: port $WD_PORT is not owned by our app (owner: '$(listener "$WD_PORT")'); not driving it" >&2
+  tail -10 "$RUN/app.log" >&2
+  exit 1
+fi
 
 V=(node "$HERE/verify.mjs")
 # Usable means the page has rendered and the Rust side answered, not that the process is up.

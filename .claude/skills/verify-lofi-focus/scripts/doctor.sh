@@ -16,8 +16,8 @@ fi
 APP=$(cat "$RUN/app.pid")
 VITE=$(cat "$RUN/vite.pid")
 
-if alive "$APP" && [[ "$(cmdline "$APP")" == *"$BIN"* ]]; then ok "app is up (pid $APP, the verify build)"; else fail "app pid $APP is not running our verify build"; fi
-if alive "$VITE" && [[ "$(cmdline "$VITE")" == *"node_modules/.bin/vite"* ]]; then ok "vite is up (pid $VITE)"; else fail "vite pid $VITE is not running"; fi
+if ours app "$BIN"; then ok "app is up (pid $APP, the verify build, started when launched)"; else fail "app pid $APP is not the process launch.sh started (dead, another command, or another start time)"; fi
+if ours vite "node_modules/.bin/vite"; then ok "vite is up (pid $VITE, started when launched)"; else fail "vite pid $VITE is not the process launch.sh started (dead, another command, or another start time)"; fi
 
 if [ -z "$WD_PORT" ]; then
   fail "no WebDriver port recorded in $RUN/port"
