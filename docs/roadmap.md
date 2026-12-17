@@ -4,7 +4,7 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-On `chore/verify-lofi-focus`, finished and wrapped; the PR opens next and merging is the user's. It adds the `verify-lofi-focus` project skill (`.claude/skills/verify-lofi-focus/`): `launch.sh` starts an isolated debug copy of the Mac app with a WebDriver server (cargo feature `webdriver`, refused in release and Android builds), `verify.mjs` drives the real page and backend, `cleanup.sh` stops only what it started. Plans can now name `[app]` criteria by sub-feature ID from `verify-map/` (25 IDs for the timer, tasks, to-dos, shop and report; only `timer-complete` is proven). It can't observe sound, notifications, the menu bar, window chrome, trusted input or Android, so those criteria stay `[you]`. Nothing blocks the next step.
+On `fix/focus-count-label` (fixes #11), finished and wrapped; the PR opens next and merging is the user's. Each task radio on the Menu tab now carries its whole row as its `aria-label` ("LeetCode, 1.5 of 8 hours, 3 focus blocks") and the visible spans are `aria-hidden`, because VoiceOver read only the task name on focus. The test and the app check (verify map `task-progress`, now proven) passed. One check waits on the user: VoiceOver on the fixed build. Nothing blocks the next step.
 
 ## Verification backlog
 
@@ -15,7 +15,7 @@ On `chore/verify-lofi-focus`, finished and wrapped; the PR opens next and mergin
 1. `/fix #20`: `cleanup.sh` can delete the only record of a pid it refused to kill (the one review finding that could leave an app running unfindable).
 2. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
 3. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), and the small verify-skill nits #17 to #19.
+4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill nits #17 to #19 and #24, and the small #22 ("1 hours" wording) and #23 (`hours()` test).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
@@ -58,4 +58,4 @@ Designed 2026-12-09 (`docs/spec.md` → Android). The Mac build must stay unchan
 - `done` **chore/rustfmt**, **fix/csp-hardening:** Rust formatting and a content security policy
 - `done` **chore/file-layout:** moved to builder's file layout
 - `planned` **chore/why-comments:** technical reasons into code comments
-- `built` **chore/verify-lofi-focus:** the `verify-lofi-focus` project skill (`.claude/skills/verify-lofi-focus/`): launches an isolated debug copy of the Mac app with a WebDriver server (cargo feature `webdriver`, never in release or Android builds), drives it through the real page and backend, captures evidence, cleans up. Verify map for the timer, tasks, to-dos, shop and report (25 sub-features; `timer-complete` proven). Can't observe sound, notifications, the menu bar, window chrome, trusted input or Android.
+- `done` **chore/verify-lofi-focus:** the `verify-lofi-focus` project skill (`.claude/skills/verify-lofi-focus/`): launches an isolated debug copy of the Mac app with a WebDriver server (cargo feature `webdriver`, never in release or Android builds), drives it through the real page and backend, captures evidence, cleans up. Verify map for the timer, tasks, to-dos, shop and report (25 sub-features; `timer-complete` proven). Can't observe sound, notifications, the menu bar, window chrome, trusted input or Android.
