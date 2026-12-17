@@ -35,7 +35,9 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
           const target = task.weeklyTargetMinutes;
           const active = activeTaskId === task.id;
           // The radio carries the whole row as its name: VoiceOver won't join the row's spans on focus.
-          const spoken = `${task.name}, ${hours(minutes)}${target > 0 ? ` of ${hours(target)}` : ""} hours, ${blocks} focus ${blocks === 1 ? "block" : "blocks"}`;
+          // The unit agrees with the last number spoken: the target when there is one, else the hours done.
+          const lastHours = hours(target > 0 ? target : minutes);
+          const spoken = `${task.name}, ${hours(minutes)}${target > 0 ? ` of ${hours(target)}` : ""} ${lastHours === 1 ? "hour" : "hours"}, ${blocks} focus ${blocks === 1 ? "block" : "blocks"}`;
           return (
             <li key={task.id} className={active ? "active" : undefined}>
               <label className="item">

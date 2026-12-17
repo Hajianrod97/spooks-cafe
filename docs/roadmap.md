@@ -4,7 +4,7 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-On `fix/focus-count-label` (fixes #11), finished and wrapped; the PR opens next and merging is the user's. Each task radio on the Menu tab now carries its whole row as its `aria-label` ("LeetCode, 1.5 of 8 hours, 3 focus blocks") and the visible spans are `aria-hidden`, because VoiceOver read only the task name on focus. The test and the app check (verify map `task-progress`, now proven) passed. One check waits on the user: VoiceOver on the fixed build. Nothing blocks the next step.
+On `fix/spoken-hour-plural` (fixes #22), finished and wrapped; the PR is pushed next and `builder merge` follows once its gates pass. The Menu radios' spoken label now says "1 hour" when the last number spoken is exactly 1 ("1 of 1 hour", "0.4 of 1 hour") and keeps "hours" otherwise. The test and the app check (verify map `task-progress`, proven on ed374ac) passed. While verifying, `verify shot` of the Menu tab came out with the section unpainted even though `snap` read the rows: filed as #26, cause unknown. Until it is understood, use `snap` and `text`, not `shot`, as proof for Menu rows. Nothing blocks the next step.
 
 ## Verification backlog
 
@@ -15,7 +15,7 @@ On `fix/focus-count-label` (fixes #11), finished and wrapped; the PR opens next 
 1. `/fix #20`: `cleanup.sh` can delete the only record of a pid it refused to kill (the one review finding that could leave an app running unfindable).
 2. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
 3. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill nits #17 to #19 and #24, and the small #22 ("1 hours" wording) and #23 (`hours()` test).
+4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill nits #17 to #19 and #24, #26 (Menu section unpainted in `verify shot`), and the small #23 (`hours()` test).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
