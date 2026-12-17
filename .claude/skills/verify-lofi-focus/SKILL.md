@@ -47,6 +47,7 @@ Elements are found by ARIA role and accessible name (the `aria-label`, else the 
 | `type <query> <text>` | Clear the field and type (`--append` keeps its text). |
 | `key <Escape\|Enter\|Tab\|Space\|Backspace\|Arrow…\|Home\|End\|char>` | Press a key on whatever has focus. |
 | `text <query>` | Print the match's text. |
+| `attrs <query>` | Print the match's attributes, `name="value"` per line: ARIA checks such as `aria-hidden` or `aria-label` on elements `snap` doesn't list. Needs a visible element, like every query. |
 | `count <query>` | Print how many visible matches. |
 | `wait <query> [--gone] [--timeout 30]` | Wait for a match (or its absence); exit 1 on timeout. Use this, never a fixed sleep. |
 | `snap [--css <container>]` | One line per interactive element, `role "name" state`: the ARIA view of the screen. |
