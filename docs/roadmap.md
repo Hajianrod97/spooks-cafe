@@ -15,7 +15,7 @@ On `fix/focus-count-label` (fixes #11), finished and wrapped; the PR opens next 
 1. `/fix #20`: `cleanup.sh` can delete the only record of a pid it refused to kill (the one review finding that could leave an app running unfindable).
 2. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
 3. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill nits #17 to #19 and #24, and the small #22 ("1 hours" wording) and #23 (`hours()` test).
+4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill nits #17 to #19 and #24, and the small #23 (`hours()` test).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
