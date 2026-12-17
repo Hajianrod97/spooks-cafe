@@ -58,3 +58,44 @@ describe("MenuSection task radios", () => {
     expect(html).not.toMatch(/<span[^>]*aria-label=/);
   });
 });
+
+// The unit follows the last number spoken: the target when there is one, else the hours done.
+const namesFor = (rows: [name: string, targetMinutes: number, doneMinutes: number, blocks: number][]) => {
+  const markup = renderToStaticMarkup(
+    <MenuSection
+      tasks={rows.map(([name, target], i) => task(i + 1, name, target))}
+      progress={
+        new Map(
+          rows.map(([, , minutes, pomodoros], i) => [i + 1, { taskId: i + 1, minutes, pomodoros, allTimeMinutes: 0 }]),
+        )
+      }
+      activeTaskId={null}
+      locked={false}
+      onPick={() => {}}
+      onEdit={() => {}}
+      onAdd={() => {}}
+      onSessions={() => {}}
+    />,
+  );
+  return [...markup.matchAll(/<input[^>]*type="radio"[^>]*>/g)].map((m) => m[0].match(/aria-label="([^"]*)"/)?.[1]);
+};
+
+describe("MenuSection task radios at exactly one hour", () => {
+  it("say 'hour' when the last number is exactly 1", () => {
+    expect(
+      namesFor([
+        ["Solo", 0, 60, 2],
+        ["Hour", 60, 60, 2],
+        ["Short", 60, 25, 1],
+      ]),
+    ).toEqual([
+      "Solo, 1 hour, 2 focus blocks",
+      "Hour, 1 of 1 hour, 2 focus blocks",
+      "Short, 0.4 of 1 hour, 1 focus block",
+    ]);
+  });
+
+  it("keep 'hours' when only the hours done is 1", () => {
+    expect(namesFor([["Writing", 120, 60, 2]])).toEqual(["Writing, 1 of 2 hours, 2 focus blocks"]);
+  });
+});
