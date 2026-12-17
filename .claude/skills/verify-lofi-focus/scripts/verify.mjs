@@ -2,7 +2,7 @@
 // A dependency-free W3C WebDriver client for the verification instance (see SKILL.md → Drive).
 // It talks to the server the `webdriver` cargo feature opens inside the app, so every command
 // acts on the real page and the real Rust backend.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -95,6 +95,15 @@ function snapshot(scope) {
   return lines.join("\n");
 }
 
+// Runs in the page, after one() has matched exactly one element. It reads that element through the
+// data-verify-hit tag because the plugin can't take a DOM node as a script argument, only JSON.
+// Values are JSON-quoted so a quote or newline in an aria-label still leaves one line per attribute.
+export function attributes() {
+  const el = document.querySelector("[data-verify-hit]");
+  const lines = [...el.attributes].filter((a) => a.name !== "data-verify-hit").map((a) => `${a.name}=${JSON.stringify(a.value)}`);
+  return lines.length ? lines.join("\n") : "(no attributes)";
+}
+
 // Runs in the page, before a screenshot. A page WebKit calls hidden (the app isn't frontmost,
 // e.g. the terminal is on top) runs no animation frames, so a fade-in that starts at opacity 0
 // (`chalk-in` on the Menu board) stays on frame 0 and the shot comes out empty while `snap` reads
@@ -168,6 +177,10 @@ async function main() {
       await wd("POST", `/session/${await session()}/actions`, { actions });
       break;
     }
+    case "attrs":
+      await one(q);
+      out = await exec(attributes);
+      break;
     case "count":
       checkQuery(q);
       out = String(await exec(find, q));
@@ -226,14 +239,18 @@ async function main() {
       break;
     }
     default:
-      throw new Error("usage: verify.mjs click|type|key|text|count|wait|snap|shot|reload|sql  (see SKILL.md → Drive)");
+      throw new Error("usage: verify.mjs click|type|key|text|attrs|count|wait|snap|shot|reload|sql  (see SKILL.md → Drive)");
   }
   if (out) console.log(out);
   log(cmd, argv, out);
 }
 
-main().catch((e) => {
-  console.error(`verify: ${e.message}`);
-  log("ERROR", process.argv.slice(2), e.message);
-  process.exit(1);
-});
+// Only when run as a script: tests import attributes() without starting the CLI. realpath on both
+// sides so a relative or symlinked path to this file still counts as running it.
+if (realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  main().catch((e) => {
+    console.error(`verify: ${e.message}`);
+    log("ERROR", process.argv.slice(2), e.message);
+    process.exit(1);
+  });
+}
