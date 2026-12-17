@@ -29,7 +29,7 @@ In these pages `verify` means `node .claude/skills/verify-lofi-focus/scripts/ver
 
 - **Click your tab first.** The open chalkboard tab (Menu, To-do, Report) and the Report view (Week, Trends) are remembered in `localStorage`, which for this debug binary is shared with the user's own `tauri dev` runs. The first screen can be any tab: `verify click --role tab --name Menu` (or `To-do`, `Report`) before anything else.
 - **Names with counts change** (`Shop, 10 beans`): use `--name-has`. **Row buttons repeat** (`Edit session` per row): scope with `--css`.
-- **Pick a task** with the hidden radio: `verify click --role radio --name-has "LeetCode"` (its name is the row text, `LeetCode0 / 8 h0`).
+- **Pick a task** with the hidden radio: `verify click --role radio --name-has "LeetCode"` (its name is the spoken row, `LeetCode, 0 of 8 hours, 0 focus blocks`).
 - **Dialogs** are `dialog[open]`; `verify key Escape` closes them. After closing, `verify wait --css "dialog[open]" --gone`.
 - **Enter does not submit a form.** Keys are synthetic, and the browser's implicit form submission needs a trusted key. Click the form's visible submit button (`Save`, `Add`). Forms with no button (the session-note prompt during a break) can't be submitted this way: use the Sessions dialog (`sessions-edit`) for notes.
 - **Breaks are short.** A 5 s short break ends before a slow command sequence finishes. Press `Pause` the moment the sign reads `Break` to hold it, then act, then `Resume` or `End break`. The 4th block of a run gets a **Long break**, whose label is `Long break`, not `Break`.

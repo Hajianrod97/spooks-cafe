@@ -34,6 +34,8 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
           const blocks = done?.pomodoros ?? 0;
           const target = task.weeklyTargetMinutes;
           const active = activeTaskId === task.id;
+          // The radio carries the whole row as its name: VoiceOver won't join the row's spans on focus.
+          const spoken = `${task.name}, ${hours(minutes)}${target > 0 ? ` of ${hours(target)}` : ""} hours, ${blocks} focus ${blocks === 1 ? "block" : "blocks"}`;
           return (
             <li key={task.id} className={active ? "active" : undefined}>
               <label className="item">
@@ -41,19 +43,21 @@ export function MenuSection({ tasks, progress, activeTaskId, locked, onPick, onE
                   type="radio"
                   name="task"
                   className="visually-hidden"
+                  aria-label={spoken}
                   checked={active}
                   disabled={locked}
                   onChange={() => onPick(task.id)}
                 />
                 <span className="dot" style={{ background: task.color }} />
-                <span className="name">{task.name}</span>
+                <span className="name" aria-hidden="true">
+                  {task.name}
+                </span>
                 <span className="leader" aria-hidden="true" />
-                <span className="hours">
+                <span className="hours" aria-hidden="true">
                   {hours(minutes)}
                   {target > 0 && ` / ${hours(target)}`} h
                 </span>
-                {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-label on a plain span may be ignored by screen readers; tracked in DEFECTS.md */}
-                <span className="count" aria-label={`${blocks} focus blocks`}>
+                <span className="count" aria-hidden="true">
                   {blocks}
                   <SpookFace />
                 </span>
