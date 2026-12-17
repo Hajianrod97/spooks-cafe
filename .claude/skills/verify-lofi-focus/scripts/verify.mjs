@@ -52,6 +52,9 @@ const exec = async (fn, arg) => {
 
 // Runs in the page. Matches by ARIA role and accessible name (aria-label, else the label's or the
 // element's own text), by CSS, or by text; marks the visible matches with data-verify-hit.
+// The tag on the last match is left in the page on purpose: one() can't get a node back from this
+// script, so it asks WebDriver for [data-verify-hit] in a second call. The next find() clears it,
+// and snap ignores it. Removing it here would break one().
 function find(q) {
   const IMPLICIT = { button: "button", a: "link", select: "combobox", textarea: "textbox", dialog: "dialog", h1: "heading", h2: "heading", h3: "heading" };
   const INPUT = { radio: "radio", checkbox: "checkbox", range: "slider", number: "spinbutton", submit: "button", button: "button" };

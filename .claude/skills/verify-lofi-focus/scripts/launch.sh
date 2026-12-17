@@ -37,18 +37,6 @@ READY=0
 # From here on we own things, so a failure tears down exactly what this run started.
 trap '[ "$READY" = 1 ] || { echo "launch failed: tearing down" >&2; "$HERE/cleanup.sh" >&2 || true; }' EXIT
 
-# A random port per run, not a fixed well-known one. The plugin answers any request that reaches
-# it (no Host or Origin check), so a DNS-rebinding web page could drive the app while a run is
-# live. A random port makes that page's job harder, not impossible; what it could reach is this
-# run's isolated copy of the data.
-for _ in $(seq 1 50); do
-  WD_PORT=$((30000 + RANDOM % 10000))
-  [ -z "$(listener $WD_PORT)" ] && break
-  WD_PORT=
-done
-[ -n "$WD_PORT" ] || { echo "FAIL: found no free port in 30000-39999" >&2; exit 1; }
-echo "$WD_PORT" >"$RUN/port"
-
 echo "building (incremental; the first build in a fresh checkout takes minutes)..."
 if ! (cd "$ROOT/src-tauri" && CARGO_TARGET_DIR="$ROOT/src-tauri/target/verify" cargo build --features webdriver) >"$RUN/build.log" 2>&1; then
   tail -25 "$RUN/build.log" >&2
@@ -69,6 +57,19 @@ for _ in $(seq 1 60); do
 done
 [ "$(listener $VITE_PORT)" = "$(cat "$RUN/vite.pid")" ] || { echo "FAIL: Vite didn't take port $VITE_PORT" >&2; tail -10 "$RUN/vite.log" >&2; exit 1; }
 
+# A random port per run, not a fixed well-known one. The plugin answers any request that reaches
+# it (no Host or Origin check), so a DNS-rebinding web page could drive the app while a run is
+# live. A random port makes that page's job harder, not impossible; what it could reach is this
+# run's isolated copy of the data. Picked here, just before the app starts, not before the build:
+# a cold build takes minutes, long enough for a stranger to take a port chosen at the start.
+for _ in $(seq 1 50); do
+  WD_PORT=$((30000 + RANDOM % 10000))
+  [ -z "$(listener $WD_PORT)" ] && break
+  WD_PORT=
+done
+[ -n "$WD_PORT" ] || { echo "FAIL: found no free port in 30000-39999" >&2; exit 1; }
+echo "$WD_PORT" >"$RUN/port"
+
 # HOME points at the run's folder, so the database, window state and any login item land there.
 # cargo above kept the real HOME, which it needs.
 APP_ENV=(HOME="$RUN/home" TAURI_WEBDRIVER_PORT="$WD_PORT")
@@ -81,8 +82,8 @@ started "$!" >"$RUN/app.start"
 fingerprint >"$RUN/fingerprint"
 git -C "$ROOT" rev-parse HEAD >"$RUN/commit"
 
-# Drive only our own app: if something else took the port while we built, the app's server failed
-# to bind, and the commands below would go to a stranger. Wait for the app itself to own it.
+# Drive only our own app: if something else took the port after we picked it, the app's server
+# failed to bind, and the commands below would go to a stranger. Wait for the app itself to own it.
 for _ in $(seq 1 120); do
   [ "$(listener "$WD_PORT")" = "$(cat "$RUN/app.pid")" ] && break
   sleep 0.5
