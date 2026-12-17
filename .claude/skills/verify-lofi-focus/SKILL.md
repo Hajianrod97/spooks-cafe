@@ -87,7 +87,7 @@ Here: the action is `VERIFY_LOG` (every command with its output); the resulting 
 .claude/skills/verify-lofi-focus/scripts/cleanup.sh
 ```
 
-Ends the WebDriver session, stops the app and Vite by their recorded pids (and only if those pids still run our command), checks the ports are free, and removes `.verify-run/`. It never touches `.verify-evidence/`. Safe to run twice. Run it after every failed attempt, too.
+Ends the WebDriver session, stops the app and Vite by their recorded pids (and only if those pids still run our command), checks the ports are free, and removes `.verify-run/`. It never touches `.verify-evidence/`. Safe to run twice. Run it after every failed attempt, too. If it refuses to signal a recorded pid that is still alive (its command line or start time no longer matches), it keeps `.verify-run/`, because that folder is the only record of the pid, and exits 1: check the pid, stop it yourself if it is the run's app, then remove `.verify-run/` and run cleanup again.
 
 ## Helpers
 
