@@ -4,7 +4,7 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-On `fix/spoken-hour-plural` (fixes #22), finished and wrapped; the PR is pushed next and `builder merge` follows once its gates pass. The Menu radios' spoken label now says "1 hour" when the last number spoken is exactly 1 ("1 of 1 hour", "0.4 of 1 hour") and keeps "hours" otherwise. The test and the app check (verify map `task-progress`, proven on ed374ac) passed. While verifying, `verify shot` of the Menu tab came out with the section unpainted even though `snap` read the rows: filed as #26, cause unknown. Until it is understood, use `snap` and `text`, not `shot`, as proof for Menu rows. Nothing blocks the next step.
+On `chore/verify-shot-hidden-page` (fixes #26), finished and wrapped; the push and PR come next, then `builder merge`. `verify shot` now finishes the page's finite animations before capturing and warns when the page is hidden (the app isn't frontmost, so WebKit runs no animation frames and `chalk-in` stayed at opacity 0). Menu shots paint their rows again, so `shot` is usable as proof; on a hidden page, other frame-driven paint can still be stale, so cross-check with `snap` or `text`. Verifier: 3 of 3 `[app]` criteria passed, `task-progress` proven on d932fcf. `fix/spoken-hour-plural` (#27) is merged. Nothing blocks the next step.
 
 ## Verification backlog
 
@@ -15,7 +15,7 @@ On `fix/spoken-hour-plural` (fixes #22), finished and wrapped; the PR is pushed 
 1. `/fix #20`: `cleanup.sh` can delete the only record of a pid it refused to kill (the one review finding that could leave an app running unfindable).
 2. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
 3. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill nits #17 to #19 and #24, #26 (Menu section unpainted in `verify shot`), and the small #23 (`hours()` test).
+4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill nits #17 to #19 and #24, and the small #23 (`hours()` test).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
@@ -59,3 +59,4 @@ Designed 2026-12-09 (`docs/spec.md` → Android). The Mac build must stay unchan
 - `done` **chore/file-layout:** moved to builder's file layout
 - `planned` **chore/why-comments:** technical reasons into code comments
 - `done` **chore/verify-lofi-focus:** the `verify-lofi-focus` project skill (`.claude/skills/verify-lofi-focus/`): launches an isolated debug copy of the Mac app with a WebDriver server (cargo feature `webdriver`, never in release or Android builds), drives it through the real page and backend, captures evidence, cleans up. Verify map for the timer, tasks, to-dos, shop and report (25 sub-features; `timer-complete` proven). Can't observe sound, notifications, the menu bar, window chrome, trusted input or Android.
+- `done` **chore/verify-shot-hidden-page:** `verify shot` finishes the page's finite animations first and warns when the page is hidden (app not frontmost), so Menu shots paint their rows (#26). Verifier: pass, 3 of 3 `[app]` criteria, `task-progress` proven on d932fcf.

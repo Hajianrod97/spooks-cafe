@@ -7,7 +7,7 @@ A user keeps a list of tasks with weekly targets, edits them in the app, archive
 - `task-add`: Add item creates a task that appears in the Menu list. Last proven: never
 - `task-edit`: Edit changes a task's name, targets and Pomodoro override. Last proven: never
 - `task-archive`: Archive hides a task from the list but keeps its logged time. Last proven: never
-- `task-progress`: each task's row shows this week's hours against its target, and a block count. Last proven: 2026-12-17 ed374ac
+- `task-progress`: each task's row shows this week's hours against its target, and a block count. Last proven: 2026-12-17 d932fcf
 - `sessions-edit`: a logged session's task, minutes or note can be edited in the Sessions dialog. Last proven: never
 
 ## How to get to it (user POV)

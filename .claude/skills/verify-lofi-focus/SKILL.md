@@ -50,11 +50,13 @@ Elements are found by ARIA role and accessible name (the `aria-label`, else the 
 | `count <query>` | Print how many visible matches. |
 | `wait <query> [--gone] [--timeout 30]` | Wait for a match (or its absence); exit 1 on timeout. Use this, never a fixed sleep. |
 | `snap [--css <container>]` | One line per interactive element, `role "name" state`: the ARIA view of the screen. |
-| `shot <file.png>` | Screenshot of the window's page. |
+| `shot <file.png>` | Screenshot of the window's page, after finishing its finite animations. Prints `settled <n> animation(s)`, and a `warning:` when the page is hidden. |
 | `reload` | Reload the page (needed after anything written to the database from outside). |
 | `sql '<select …>'` | One read-only SELECT on this run's database. Dot-commands, `ATTACH` and file functions such as `writefile()` are refused. |
 
 Stable handles in this app: the chalkboard sections are `role=tab` (Menu, To-do, Report); dialogs are `dialog[open]` (Settings, New to-do, Cafe shop, the task editor, This week's sessions); a task is picked with the hidden radio `--role radio --name-has "LeetCode"`; the timer sign is `.sign-label` and `.sign-clock`, the controls are buttons named `Start focus`, `Pause`, `Resume`, `Discard`, `End break`, `Continue focus`. Run `snap` to see what is on screen rather than guessing.
+
+**A hidden page:** when the app isn't frontmost (the terminal is on top, which is the normal setup), WebKit calls the page hidden and runs no animation frames, so fade-ins stay on their first frame. `shot` finishes the finite animations first, so the image shows the end state, and warns when it did so on a hidden page. Anything else that waits on a frame may still be stale in that shot: cross-check it with `snap` or `text`. Activating the window from a background process doesn't work on macOS 14+.
 
 Worked example, one focus block (seconds, thanks to `LOFI_FAST`):
 

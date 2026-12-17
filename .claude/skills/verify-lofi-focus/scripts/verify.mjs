@@ -92,6 +92,22 @@ function snapshot(scope) {
   return lines.join("\n");
 }
 
+// Runs in the page, before a screenshot. A page WebKit calls hidden (the app isn't frontmost,
+// e.g. the terminal is on top) runs no animation frames, so a fade-in that starts at opacity 0
+// (`chalk-in` on the Menu board) stays on frame 0 and the shot comes out empty while `snap` reads
+// the rows (#26). finish() jumps an animation to its end state without needing a frame.
+// Infinite animations (Spook's idle loops) are skipped: finish() throws on them and they have
+// no end state to show.
+function settle() {
+  let settled = 0;
+  for (const a of document.getAnimations()) {
+    if (a.playState === "finished" || !Number.isFinite(a.effect?.getComputedTiming().endTime)) continue;
+    a.finish();
+    settled++;
+  }
+  return { hidden: document.visibilityState === "hidden", settled };
+}
+
 function parse(argv) {
   const q = {}, flags = {}, rest = [];
   const WITH_VALUE = { "--role": "role", "--name": "name", "--name-has": "nameHas", "--css": "css", "--text": "text" };
@@ -178,9 +194,11 @@ async function main() {
     case "shot": {
       if (!rest[0]) throw new Error("usage: shot <file.png>");
       mkdirSync(dirname(resolve(rest[0])), { recursive: true });
+      const { hidden, settled } = await exec(settle);
       const png = await wd("GET", `/session/${await session()}/screenshot`);
       writeFileSync(rest[0], Buffer.from(png, "base64"));
-      out = `wrote ${rest[0]}`;
+      out = `wrote ${rest[0]}\nsettled ${settled} animation(s)`;
+      if (hidden) out += "\nwarning: page is hidden (app not frontmost): it runs no animation frames, so finite animations were finished before the shot; anything else that waits on a frame may be stale";
       break;
     }
     case "reload":
