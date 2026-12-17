@@ -4,7 +4,7 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-On `chore/verify-shot-hidden-page` (fixes #26), finished and wrapped; the push and PR come next, then `builder merge`. `verify shot` now finishes the page's finite animations before capturing and warns when the page is hidden (the app isn't frontmost, so WebKit runs no animation frames and `chalk-in` stayed at opacity 0). Menu shots paint their rows again, so `shot` is usable as proof; on a hidden page, other frame-driven paint can still be stale, so cross-check with `snap` or `text`. Verifier: 3 of 3 `[app]` criteria passed, `task-progress` proven on d932fcf. `fix/spoken-hour-plural` (#27) is merged. Nothing blocks the next step.
+On `fix/verify-script-leftovers` (fixes #20, #19, #17), finished and wrapped; the push and PR come next, then `builder merge`. `cleanup.sh` now keeps `.verify-run` and exits 1 when it refuses a live pid (a mismatched command line or start time, or a missing `.start`), so the only record of a possibly-running app is never deleted; `launch.sh` picks the WebDriver port right before the app starts, not before the build; `verify.mjs` explains why `find()` leaves `data-verify-hit` on the last match. New `.claude/skills/verify-lofi-focus/tests/cleanup.test.sh` is gated by the `verify-scripts` line in `.claude/builder-checks`. Verifier: 2 of 2 criteria passed. Commit `3354d6e` has the subject `-m` (a wrong argument to `builder commit`); the user may reword it before merge. #18 was not reproducible and stays open, and #24 (an `attrs` command) belongs on its own `chore/verify-*` branch. `chore/verify-shot-hidden-page` (#26) and `fix/spoken-hour-plural` (#27) are merged. Nothing blocks the next step.
 
 ## Verification backlog
 
@@ -12,10 +12,9 @@ On `chore/verify-shot-hidden-page` (fixes #26), finished and wrapped; the push a
 
 ## Next
 
-1. `/fix #20`: `cleanup.sh` can delete the only record of a pid it refused to kill (the one review finding that could leave an app running unfindable).
-2. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
-3. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill nits #17 to #19 and #24, and the small #23 (`hours()` test).
+1. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
+2. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
+3. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), the verify-skill items #18 (not reproducible; comment and close or keep) and #24 (`attrs` command), and the small #23 (`hours()` test).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
