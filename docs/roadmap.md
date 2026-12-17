@@ -8,14 +8,14 @@ On `chore/verify-lofi-focus`, finished and wrapped; the PR opens next and mergin
 
 ## Verification backlog
 
-Nothing waiting.
+- [ ] `fix/focus-count-label`: with VoiceOver on the Menu tab, tabbing to a task announces its name, hours and focus blocks together, and VO+Right through the row doesn't read the numbers a second time.
 
 ## Next
 
 1. `/fix #20`: `cleanup.sh` can delete the only record of a pid it refused to kill (the one review finding that could leave an app running unfindable).
 2. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
 3. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #11 to #13 (accessibility), and the small verify-skill nits #17 to #19.
+4. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), and the small verify-skill nits #17 to #19.
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
