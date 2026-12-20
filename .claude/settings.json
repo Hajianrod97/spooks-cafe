@@ -43,7 +43,7 @@
     ]
   },
   "env": {
-    "BUILDER_AUTONOMY": "1"
+    "BUILDER_AUTONOMY": "oversight"
   },
   "enabledPlugins": {
     "builder@harness": true
