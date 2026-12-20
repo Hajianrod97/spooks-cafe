@@ -4,7 +4,7 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-On `fix/double-back-close` (fixes #9), finished and wrapped; the push and PR come next. The back stack's listener wrapper now ignores presses once it has been told to stop, so a press can't reach both the old and the new listener while the old `unregister()` is in flight (`src/backStack.ts`, regression test in `backStack.test.ts`). Reviewer: 0 findings. Blocker: `builder merge --check` fails because the reviewer's count was never recorded with `builder reviewed` before `builder finish`, and it can't be recorded now; the user decides whether to merge by hand. `chore/verify-attrs` and the herdr trial (and its revert) are merged. The `test` line in `.claude/builder-checks` doesn't cover `.claude/skills/verify-lofi-focus/`; widening it to `test (src/, .claude/skills/verify-lofi-focus/): npm test` would close that (the user's file).
+On `chore/hours-test` (fixes #23), finished and wrapped; the push, PR and `builder merge` come next. It adds `src/cafe/week.test.ts`, which pins `hours()`; the verifier passed 3 of 3 criteria and the reviewer's one nit was dropped. `fix/double-back-close` (#9) and its PR #34 are merged. One loose end for the user: the `test` line in `.claude/builder-checks` doesn't cover `.claude/skills/verify-lofi-focus/`; widening it to `test (src/, .claude/skills/verify-lofi-focus/): npm test` would close that (the user's file).
 
 ## Verification backlog
 
@@ -14,7 +14,7 @@ No `[you]` checks are waiting.
 
 1. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
 2. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-3. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #10, #12 and #13 (accessibility), #18 (`cleanup.sh` ports; not reproducible, comment and close or keep), and the small #23 (`hours()` test).
+3. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #10, #12 and #13 (accessibility), and #18 (`cleanup.sh` ports; not reproducible, comment and close or keep).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
@@ -59,5 +59,5 @@ Designed 2026-12-09 (`docs/spec.md` → Android). The Mac build must stay unchan
 - `planned` **chore/why-comments:** technical reasons into code comments
 - `done` **chore/verify-lofi-focus:** the `verify-lofi-focus` project skill (`.claude/skills/verify-lofi-focus/`): launches an isolated debug copy of the Mac app with a WebDriver server (cargo feature `webdriver`, never in release or Android builds), drives it through the real page and backend, captures evidence, cleans up. Verify map for the timer, tasks, to-dos, shop and report (25 sub-features; `timer-complete` proven). Can't observe sound, notifications, the menu bar, window chrome, trusted input or Android.
 - `done` **chore/verify-shot-hidden-page:** `verify shot` finishes the page's finite animations first and warns when the page is hidden (app not frontmost), so Menu shots paint their rows (#26). Verifier: pass, 3 of 3 `[app]` criteria, `task-progress` proven on d932fcf.
-- `built` **chore/hours-test:** `src/cafe/week.test.ts` pins `hours()` (rounding, and a whole hour is the number 1 so the Menu's "hour"/"hours" label works) (#23). Verifier: pass, 3 of 3 criteria; no `[you]` checks.
+- `done` **chore/hours-test:** `src/cafe/week.test.ts` pins `hours()` (rounding, and a whole hour is the number 1 so the Menu's "hour"/"hours" label works) (#23). Verifier: pass, 3 of 3 criteria; no `[you]` checks.
 - `done` **chore/verify-attrs:** `verify attrs <query>` prints the one matching element's attributes as `name="value"` lines, so ARIA criteria (`aria-hidden`, `aria-label`, `aria-selected`) need no raw WebDriver call (#24). Its page function is unit-tested in `tests/verify.test.mjs`, which vitest runs, so `npm test` gates it. Verifier: pass, 3 of 3 criteria (the live run was the skill's own client, with no verify map entry).
