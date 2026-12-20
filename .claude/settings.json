@@ -18,6 +18,14 @@
       "Edit(~/harness/**)",
       "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
       "Edit(.claude/builder-checks)"
+    ],
+    "ask": [
+      "Edit(biome.jsonc)",
+      "Edit(tsconfig.json)",
+      "Edit(tsconfig.node.json)",
+      "Edit(package.json)",
+      "Edit(src-tauri/rustfmt.toml)",
+      "Edit(src-tauri/Cargo.toml)"
     ]
   },
   "hooks": {

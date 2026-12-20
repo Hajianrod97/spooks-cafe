@@ -19,9 +19,8 @@ rust-test (src-tauri/): cargo test --manifest-path src-tauri/Cargo.toml
 # The verify skill's own scripts (cleanup.sh's pid records, #20).
 verify-scripts (.claude/skills/verify-lofi-focus/): bash .claude/skills/verify-lofi-focus/tests/cleanup.test.sh
 
-on-edit (.ts, .tsx, .css): npx biome format --write {file}
+# Rust formatting, with src-tauri/rustfmt.toml (rustfmt finds it from the file's folder).
+rust-format (src-tauri/): cargo fmt --manifest-path src-tauri/Cargo.toml --check
 
-# Off until the Rust code has been formatted once (a [mechanical] chore). Turning these on
-# now would fail or reformat every Rust file a step touches:
-# rust-format (src-tauri/): cargo fmt --manifest-path src-tauri/Cargo.toml --check
-# on-edit (.rs): rustfmt --edition 2021 {file}
+on-edit (.ts, .tsx, .css): npx biome format --write {file}
+on-edit (.rs): rustfmt --edition 2021 {file}
