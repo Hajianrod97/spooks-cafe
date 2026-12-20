@@ -1,11 +1,11 @@
 {
   "model": "opusplan",
+  "outputStyle": "Explanatory",
   "permissions": {
     "deny": [
       "Bash(*install-release.sh*)",
       "Bash(*lofi-focus.db*)",
       "Bash(gh pr merge *)",
-      "Bash(git commit *)",
       "Bash(git push --force*)",
       "Bash(git push -f *)",
       "Bash(npm run release:install*)",
@@ -18,6 +18,10 @@
       "Edit(~/harness/**)",
       "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
       "Edit(.claude/builder-checks)"
+    ],
+    "allow": [
+      "Bash(builder merge)",
+      "Bash(builder merge --check)"
     ],
     "ask": [
       "Edit(biome.jsonc)",
