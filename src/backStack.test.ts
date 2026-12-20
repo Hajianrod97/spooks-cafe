@@ -105,6 +105,41 @@ describe("createBackStack", () => {
     expect(button.unlisten).not.toHaveBeenCalled();
   });
 
+  it("closes one layer per press while the previous listener is still unregistering", () => {
+    // Like Tauri: every registration is its own callback, and it keeps firing until its
+    // async unregister lands. A press reaches every callback still registered.
+    const registered = new Set<() => void>();
+    const landUnregisters: (() => void)[] = [];
+    const listen = (onBack: () => void) => {
+      const callback = () => onBack();
+      registered.add(callback);
+      return () => landUnregisters.push(() => registered.delete(callback));
+    };
+    const press = () => {
+      for (const callback of [...registered]) callback();
+    };
+    const stack = createBackStack(listen);
+    const closed: string[] = [];
+    const removers: Record<string, () => void> = {};
+    const open = (name: string) => {
+      removers[name] = stack.push(() => {
+        closed.push(name);
+        removers[name]();
+      });
+    };
+
+    open("A");
+    removers.A();
+    open("B");
+    open("C");
+
+    press();
+    expect(closed).toEqual(["C"]);
+    for (const land of landUnregisters) land();
+    press();
+    expect(closed).toEqual(["C", "B"]);
+  });
+
   it("ignores removing the same layer twice", () => {
     const button = fakeButton();
     const stack = createBackStack(button.listen);

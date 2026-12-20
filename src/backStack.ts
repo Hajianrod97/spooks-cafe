@@ -25,7 +25,18 @@ export function createBackStack(listen: Listen) {
   function push(close: Close) {
     const layer = { close };
     open.push(layer);
-    if (!unlisten) unlisten = listen(closeTop);
+    if (!unlisten) {
+      // Unregistering is async, so a listener we've told to stop can still fire. Without the
+      // guard it would close a layer opened after it, on top of the new listener closing one.
+      let stopped = false;
+      const stop = listen(() => {
+        if (!stopped) closeTop();
+      });
+      unlisten = () => {
+        stopped = true;
+        stop();
+      };
+    }
     return () => {
       const i = open.indexOf(layer);
       if (i === -1) return;
