@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { configDefaults } from "vitest/config";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
@@ -10,6 +11,13 @@ export default defineConfig(() => ({
   // TAURI_ENV_PLATFORM tells the page it's a phone build (src/platform.ts). The TAURI_ENV_*
   // values are the build's platform, arch and debug flag: nothing secret.
   envPrefix: ["VITE_", "TAURI_ENV_"],
+
+  test: {
+    // .verify-evidence/ is the verifier's git-ignored output; a test file saved there must not
+    // join the suite and fail a commit that never touched it. `exclude` replaces vitest's
+    // defaults (node_modules, .git) instead of adding to them, hence the spread.
+    exclude: [...configDefaults.exclude, "**/.verify-evidence/**"],
+  },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
