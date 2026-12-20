@@ -31,13 +31,4 @@ npm install
 npm run tauri dev
 ```
 
-## Running locally
-
-```sh
-npm ci
-npm run dev
-```
-
-`npm ci` installs the exact versions in `package-lock.json`. `npm run dev` serves the page alone in a browser (Vite); for the full app with its Rust side, use `npm run tauri dev` above.
-
 Setup, building and installing, where data lives, the code layout and the full feature list are in the **[guide](docs/guide.md)**.
