@@ -14,7 +14,7 @@ No `[you]` checks are waiting.
 
 1. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
 2. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-3. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #9, #10, #12 and #13 (accessibility), #18 (`cleanup.sh` ports; not reproducible, comment and close or keep), and the small #23 (`hours()` test).
+3. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #10, #12 and #13 (accessibility), #18 (`cleanup.sh` ports; not reproducible, comment and close or keep), and the small #23 (`hours()` test).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
