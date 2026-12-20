@@ -4,7 +4,7 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-On `chore/verify-attrs` (fixes #24), finished and wrapped; the push and PR come next, then `builder merge`. `verify.mjs attrs <query>` prints the one matching element's attributes as `name="value"` lines, so ARIA checks need no raw WebDriver call. Its test (`tests/verify.test.mjs`) runs under vitest, so `npm test` and `builder review` gate it, but the step gate doesn't trigger it for changes only under `.claude/skills/verify-lofi-focus/`; widening the `test` line in `.claude/builder-checks` to `test (src/, .claude/skills/verify-lofi-focus/): npm test` would close that (the user's file). Verifier: 3 of 3 criteria passed. `fix/verify-script-leftovers` (#20, #19, #17) is merged. Nothing blocks the next step.
+On `fix/double-back-close` (fixes #9), finished and wrapped; the push and PR come next. The back stack's listener wrapper now ignores presses once it has been told to stop, so a press can't reach both the old and the new listener while the old `unregister()` is in flight (`src/backStack.ts`, regression test in `backStack.test.ts`). Reviewer: 0 findings. Blocker: `builder merge --check` fails because the reviewer's count was never recorded with `builder reviewed` before `builder finish`, and it can't be recorded now; the user decides whether to merge by hand. `chore/verify-attrs` and the herdr trial (and its revert) are merged. The `test` line in `.claude/builder-checks` doesn't cover `.claude/skills/verify-lofi-focus/`; widening it to `test (src/, .claude/skills/verify-lofi-focus/): npm test` would close that (the user's file).
 
 ## Verification backlog
 
