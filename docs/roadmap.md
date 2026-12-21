@@ -4,7 +4,7 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-On `chore/ci`, built, reviewed and verified (5 of 5 `[test]` criteria, no must-fix finding) and wrapped; `builder finish`, the push, the PR and `builder merge` come next. `builder merge` waits for the PR's own `checks` run on GitHub, a full cold run because the PR adds the workflow and the runner. That run is the first proof the setup steps work on the macOS runner. `chore/vitest-exclude` (PR #36) is merged, and `rust-lint-webdriver` is gone from `.claude/builder-checks` (f56b100). Blockers: none; the steps after the merge are the user's (Next 1).
+Idle. `feat/android-export` (no export on the phone) is verified (3 of 3 `[test]` criteria) and wrapped; its PR and `builder merge` follow. The phone still has the old build with the export buttons until the next Android install. No blockers.
 
 ## Verification backlog
 
@@ -12,11 +12,11 @@ No `[you]` checks are waiting.
 
 ## Next
 
-1. After `chore/ci` merges (the user's steps): the deny rule `Edit(.github/**)` in `.claude/settings.json`, so Claude can't weaken CI (a PR that edits `.github/` is judged by its own copy); the trunk ruleset requiring `checks`, once the PR's run has passed; and "Require approval for all external contributors" in the repo's Actions settings (the repo is public).
-2. In `.claude/builder-checks` (the user's file): `package.json`, `package-lock.json`, `biome.jsonc`, `index.html` and `tsconfig.node.json` match no check's paths, so changing them runs nothing in CI or the hook. And `test (src/)` doesn't fire for `.claude/skills/verify-lofi-focus/`, though vitest runs `tests/verify.test.mjs`.
-3. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
+1. 8c: check whether Android's Auto Backup works for the sideloaded app (needs the phone), then release signing and developer verification. Confirm `chime.wav` survives a release build.
+2. The user's steps left over from `chore/ci`: the deny rule `Edit(.github/**)` in `.claude/settings.json`; the trunk ruleset requiring `checks`; and "Require approval for all external contributors" in the repo's Actions settings (the repo is public).
+3. In `.claude/builder-checks` (the user's file): `package.json`, `package-lock.json`, `biome.jsonc`, `index.html` and `tsconfig.node.json` match no check's paths, and `test (src/)` doesn't fire for `.claude/skills/verify-lofi-focus/`, though vitest runs `tests/verify.test.mjs`.
 4. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-5. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #10, #12 and #13 (accessibility), and #18 (`cleanup.sh` ports; not reproducible, comment and close or keep).
+5. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #10, #12 and #13 (accessibility), #18 (`cleanup.sh` ports; not reproducible, comment and close or keep), and #38 (spec wording).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
@@ -36,7 +36,7 @@ Designed 2026-12-09 (`docs/spec.md` → Android). The Mac build must stay unchan
 
 - `done` **8a** Scaffold and the cafe on the phone. Branch `feat/android-scaffold` (PR #5, merged): toolchain, gated desktop plugins and tray stub, single window, DB path, hidden music bar, touch UI. Foreground-only timer.
 - `done` **8b** Background timer and alerts. Branch `feat/android-background-timer` (PR #6, merged) `[hard]`: end-timestamp model with catch-up from the clock, scheduled phase-end notifications with a synthesized chime, notification permission.
-- `built` **No export on the phone** (decided 2026-12-21, replaces 8c's export). Branch `feat/android-export`: the Export CSV / JSON buttons are gone from the Android app, and the export command and opener plugin are built for desktop only. The Mac is unchanged. Verifier: pass, 3 of 3 `[test]` criteria; no `[you]` checks.
+- `done` **No export on the phone** (decided 2026-12-21, replaces 8c's export). Branch `feat/android-export`: the Export CSV / JSON buttons are gone from the Android app, and the export command and opener plugin are built for desktop only. The Mac is unchanged. Verifier: pass, 3 of 3 `[test]` criteria; no `[you]` checks.
 - `planned` **8c** Data safety and polish: check Auto Backup for a sideloaded app, then release signing and Google's developer verification route. Auto Backup comes first: moving to a release-signed app means uninstalling, which deletes the phone's data.
 
 ## v0.9: Cafe polish
