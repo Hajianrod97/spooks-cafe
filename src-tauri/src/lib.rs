@@ -2,6 +2,8 @@ mod alerts;
 mod app_nap;
 mod db;
 mod error;
+// Mac only: see the export buttons in SessionsDialog.tsx for why the phone has none.
+#[cfg(desktop)]
 mod export;
 mod music;
 mod progress;
@@ -69,13 +71,14 @@ compile_error!(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder =
-        tauri::Builder::default().plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_notification::init());
+    let builder = tauri::Builder::default().plugin(tauri_plugin_notification::init());
 
     // The login item, remembered window geometry and close-to-hide are desktop ideas: on a phone
     // the OS owns the one window.
     #[cfg(desktop)]
     let builder = builder
+        // Only export uses it, to show the file in Finder.
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![settings::HIDDEN_ARG]),
@@ -143,6 +146,7 @@ pub fn run() {
             progress::weekly_progress,
             report::report_week,
             report::trends::report_trends,
+            #[cfg(desktop)]
             export::export_data,
             music::get_music,
             music::set_music_playing,
