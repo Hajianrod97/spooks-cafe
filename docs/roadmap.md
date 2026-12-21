@@ -36,7 +36,8 @@ Designed 2026-12-09 (`docs/spec.md` → Android). The Mac build must stay unchan
 
 - `done` **8a** Scaffold and the cafe on the phone. Branch `feat/android-scaffold` (PR #5, merged): toolchain, gated desktop plugins and tray stub, single window, DB path, hidden music bar, touch UI. Foreground-only timer.
 - `done` **8b** Background timer and alerts. Branch `feat/android-background-timer` (PR #6, merged) `[hard]`: end-timestamp model with catch-up from the clock, scheduled phase-end notifications with a synthesized chime, notification permission.
-- `planned` **8c** Data safety and polish: export that works on Android, check Auto Backup for a sideloaded app, release signing and Google's developer verification route.
+- `built` **No export on the phone** (decided 2026-12-21, replaces 8c's export). Branch `feat/android-export`: the Export CSV / JSON buttons are gone from the Android app, and the export command and opener plugin are built for desktop only. The Mac is unchanged. Verifier: pass, 3 of 3 `[test]` criteria; no `[you]` checks.
+- `planned` **8c** Data safety and polish: check Auto Backup for a sideloaded app, then release signing and Google's developer verification route. Auto Backup comes first: moving to a release-signed app means uninstalling, which deletes the phone's data.
 
 ## v0.9: Cafe polish
 
