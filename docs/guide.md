@@ -15,7 +15,7 @@ Everything about running, building and working on Spook's Cafe. The [README](../
 - Weekly hour targets per task, with progress bars on a chalkboard menu.
 - Edit tasks (rename, recolour, archive, target, timer overrides). Edit or delete logged sessions.
 - An optional note on each session, asked for during the break that follows.
-- Export everything to JSON or CSV.
+- Export everything to JSON or CSV (Mac only).
 
 **To-do list**
 - One-time and daily to-dos, optionally tagged with a task. Dailies come back unticked at midnight, and every tick is kept for reporting.
