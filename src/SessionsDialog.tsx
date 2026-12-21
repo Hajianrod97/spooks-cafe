@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { IS_MOBILE } from "./platform";
 import type { Session, Task } from "./types";
 import { SpookFace } from "./cafe/SpookFace";
 import { useModal } from "./useModal";
@@ -79,16 +80,19 @@ export function SessionsDialog({ tasks, onClose, onChanged }: Props) {
       {error && <p className="error">{error}</p>}
       {exported && <p className="hint">Saved to {exported}</p>}
       <div className="actions">
-        {(["csv", "json"] as const).map((format) => (
-          <button
-            key={format}
-            type="button"
-            title="All sessions, every week, saved to Downloads"
-            onClick={() => invoke<string>("export_data", { format }).then(setExported, (e) => setError(String(e)))}
-          >
-            Export {format.toUpperCase()}
-          </button>
-        ))}
+        {/* Not on the phone: its "Downloads" is a private folder that the Files app hides and uninstalling
+            deletes, so a saved export there would only look like a copy. */}
+        {!IS_MOBILE &&
+          (["csv", "json"] as const).map((format) => (
+            <button
+              key={format}
+              type="button"
+              title="All sessions, every week, saved to Downloads"
+              onClick={() => invoke<string>("export_data", { format }).then(setExported, (e) => setError(String(e)))}
+            >
+              Export {format.toUpperCase()}
+            </button>
+          ))}
         <span className="spacer" />
         <button type="button" onClick={() => dialog.current?.close()}>
           Close

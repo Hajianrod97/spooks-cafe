@@ -56,7 +56,7 @@ A Pomodoro tracker for one person: a full-time job search and engineering study 
 - **Week:** one week at a time; ◀ ▶ step back to the first session's week and forward to this week, with a "This week" link on past weeks. Report always opens on this week. Top to bottom: a headline (`12.5 h focused · 4 of 7 targets hit · 9 to-dos done`); a donut of minutes per task with a legend; hours vs target per task with ✓ on targets hit; to-dos done that week with 7 habit dots per daily; "See sessions". An empty week shows Spook's face and "Nothing brewed this week". Each task's target is the one recorded for that week, so later edits don't rewrite history.
 - **Trends:** a heatmap of focused minutes per day over the last 16 weeks (the picked day's total shown underneath); per-task small multiples (8 weekly bars, a tick at each week's target, the current week faded, each row on its own scale); streaks (current and longest run of days with a completed block, today doesn't break it until midnight; each daily to-do's own streak); insights (best weekday, most focused hour, completion rate, average focus per active day).
 - Weekly progress bars per task: `LeetCode — 6.5 / 8 h · 14 👻` (the unit icon is Spook's face, drawn as SVG).
-- One-click export to JSON/CSV.
+- One-click export to JSON/CSV (Mac only).
 
 ## Music (independent of the timer)
 
@@ -85,11 +85,11 @@ A Pomodoro tracker for one person: a full-time job search and engineering study 
 Spook's Cafe on the user's Android phone, built with Tauri 2 mobile (Android first because sideloading is free). The first step toward an OS-agnostic app; the wider platform for the user's daily-life apps is parked until the first Android checkpoint, then gets its own grilling round. Targets Android 13+.
 
 - **Scope:** the whole cafe except music (the music bar is hidden, the TV is a drawn prop): timer, tasks, to-dos, Report, shop, decorating. The phone has its own database with the seed tasks: no sync and no import from the Mac, so beans, sessions and to-dos differ per device. The Mac build is unchanged.
-- **Look and feel:** portrait only; the ◀ ▶ arrows stay (enlarged for touch); hover readouts become tap-to-select, with no hover-only information; Android's back button closes the topmost dialog or menu, then sends the app to the background. Named "Spook's Cafe". The screen follows the phone's timeout (no wake lock). Always-on-top, launch at login and the chime toggle are hidden on mobile.
+- **Look and feel:** portrait only; the ◀ ▶ arrows stay (enlarged for touch); hover readouts become tap-to-select, with no hover-only information; Android's back button closes the topmost dialog or menu, then sends the app to the background. Named "Spook's Cafe". The screen follows the phone's timeout (no wake lock). Always-on-top, launch at login, the chime toggle and export are hidden on mobile.
 - **Background timer:** the timer keeps counting by the clock when the screen is off. A phase that ended while the app was away is logged as completed at its scheduled end; a following break counts from that moment, and if it also ran out the timer lands on idle.
 - **Alerts:** one high-importance notification channel with the app's own synthesized chime and vibration, following the phone's silent and Do Not Disturb settings. Both alerts of a focus block (its end and the break's end) are scheduled when it starts. Pause, Discard and End break cancel them. The notification permission is asked from a short in-app line once a timer is running; a refusal leaves an "Alerts are off" note. No ongoing countdown notification in v1 (it needs a foreground service).
 - **Install:** a debug-signed build over USB or wireless debugging first. Later, a release APK signed with the user's own keystore, kept outside the repo and never seen by Claude (losing it means uninstalling, which deletes the phone's data), plus Google's developer verification route; re-check Google's rules then.
-- **Data safety:** export (JSON/CSV) stays and must work on Android; no import or restore in v1; Android's Auto Backup is relied on if it works for a sideloaded app (to verify).
+- **Data safety:** no export on the phone (decided 2026-12-21), and no import or restore in v1; Android's Auto Backup is relied on if it works for a sideloaded app (to verify). Until that's verified, uninstalling the app loses the phone's data.
 
 ## Future (designed with the user in grilling rounds before building)
 
