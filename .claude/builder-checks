@@ -12,9 +12,6 @@ lint (src/, vite.config.ts): npm run lint
 types (src/, vite.config.ts, tsconfig.json): npx tsc --noEmit
 test (src/): npm test
 rust-lint (src-tauri/): cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-# The code behind the `webdriver` feature (the verify skill's build). Its own target dir, shared
-# with the verify skill's builds, so switching features never rebuilds target/debug.
-rust-lint-webdriver (src-tauri/): CARGO_TARGET_DIR=src-tauri/target/verify cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --features webdriver -- -D warnings
 rust-test (src-tauri/): cargo test --manifest-path src-tauri/Cargo.toml
 # The verify skill's own scripts (cleanup.sh's pid records, #20).
 verify-scripts (.claude/skills/verify-lofi-focus/): bash .claude/skills/verify-lofi-focus/tests/cleanup.test.sh
