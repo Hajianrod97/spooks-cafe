@@ -1,0 +1,66 @@
+# Runs .claude/builder-checks on each PR through the harness's runner (.github/scripts/run-checks.sh),
+# only the checks whose paths the PR touches; a PR that changes CI itself, or a manual run, runs all.
+# Setup steps are guarded by the checks that need them, so a docs-only PR sets up nothing.
+# Every action is pinned to a full commit SHA, with its tag in a comment.
+name: checks
+
+on:
+  pull_request:
+  workflow_dispatch:        # a manual run: every check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # macOS, not Linux: the crate has macOS-only code (objc2, the timer's sleep detection), and Tauri
+    # on Linux would need webkit2gtk packages the app never uses. The repo is public, so it's free.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}   # empty on a manual run: every check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0    # the runner diffs the PR against its base
+          # The checks' commands run with this job's token in reach; don't leave it in .git/config.
+          persist-credentials: false
+
+      - id: plan
+        run: echo "checks=$(.github/scripts/run-checks.sh --plan $BASE)" >> "$GITHUB_OUTPUT"
+
+      # Node: the frontend checks, and the build the Rust checks need first.
+      - if: >-
+          contains(steps.plan.outputs.checks, ' format ') || contains(steps.plan.outputs.checks, ' lint ')
+          || contains(steps.plan.outputs.checks, ' types ') || contains(steps.plan.outputs.checks, ' test ')
+          || contains(steps.plan.outputs.checks, ' rust-lint ') || contains(steps.plan.outputs.checks, ' rust-test ')
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26    # the Mac's version; the repo has no .nvmrc
+          cache: npm
+      - if: >-
+          contains(steps.plan.outputs.checks, ' format ') || contains(steps.plan.outputs.checks, ' lint ')
+          || contains(steps.plan.outputs.checks, ' types ') || contains(steps.plan.outputs.checks, ' test ')
+          || contains(steps.plan.outputs.checks, ' rust-lint ') || contains(steps.plan.outputs.checks, ' rust-test ')
+        run: npm ci
+
+      # Rust: the runner image's own rustup, so no toolchain action runs with the token.
+      - if: >-
+          contains(steps.plan.outputs.checks, ' rust-lint ') || contains(steps.plan.outputs.checks, ' rust-test ')
+          || contains(steps.plan.outputs.checks, ' rust-format ')
+        run: rustup toolchain install stable --profile minimal -c clippy,rustfmt
+      - if: contains(steps.plan.outputs.checks, ' rust-lint ') || contains(steps.plan.outputs.checks, ' rust-test ')
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+
+      # tauri::generate_context! reads frontendDist (../dist, git-ignored) when cargo compiles the crate,
+      # so a fresh checkout needs the web build first. rust-format doesn't compile, so it skips this.
+      - if: contains(steps.plan.outputs.checks, ' rust-lint ') || contains(steps.plan.outputs.checks, ' rust-test ')
+        run: npm run build
+
+      - run: .github/scripts/run-checks.sh $BASE
