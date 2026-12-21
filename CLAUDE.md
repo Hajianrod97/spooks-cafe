@@ -12,6 +12,7 @@ A macOS Pomodoro tracker with a lofi theme, plus an Android port of the cafe.
 Only what isn't in `package.json`, `Cargo.toml` or `builder-checks`:
 
 - The shell is fish; cargo is on PATH via `~/.config/fish/conf.d/rustup.fish`. Rust commands run in `src-tauri/`.
+- CI (`.github/workflows/checks.yml`) runs `.claude/builder-checks` on each PR through `.github/scripts/run-checks.sh`: only the checks whose paths the PR touches, or all of them when the PR changes `builder-checks`, the workflow or the runner. A manual run runs all of them. The runner is the harness's (`~/harness/plugins/builder/templates/ci/`): change it there and copy it again, never here.
 - Run in dev: `npm run tauri dev`. `LOFI_FAST=1` makes minutes run as seconds.
 - Regenerate art: `node design/spook/build.mjs`, `node design/cafe/build.mjs`, `node design/shop/build.mjs`, and `node design/chime/build.mjs` for the Android alert chime. Never hand-edit the output.
 - Dev DB helpers (dev DB only): `npm run db:clear-sessions`, `npm run db:grant-beans`.
