@@ -4,7 +4,7 @@ Statuses: `planned` → `built` (PR opened) → `verified` (every Done when crit
 
 ## Now
 
-On `chore/vitest-exclude`, finished and wrapped; the push, PR and `builder merge` come next. It adds `test.exclude` to `vite.config.ts` so a test file saved under the verifier's `.verify-evidence/` folder never runs in `npm test`; the reviewer found nothing and the verifier passed 3 of 3 criteria. `chore/hours-test` (#23, PR #35) is merged. One loose end for the user: the `test` line in `.claude/builder-checks` doesn't cover `.claude/skills/verify-lofi-focus/`; widening it to `test (src/, .claude/skills/verify-lofi-focus/): npm test` would close that (the user's file).
+On `chore/ci`, built, reviewed and verified (5 of 5 `[test]` criteria, no must-fix finding) and wrapped; `builder finish`, the push, the PR and `builder merge` come next. `builder merge` waits for the PR's own `checks` run on GitHub, a full cold run because the PR adds the workflow and the runner. That run is the first proof the setup steps work on the macOS runner. `chore/vitest-exclude` (PR #36) is merged, and `rust-lint-webdriver` is gone from `.claude/builder-checks` (f56b100). Blockers: none; the steps after the merge are the user's (Next 1).
 
 ## Verification backlog
 
@@ -12,9 +12,11 @@ No `[you]` checks are waiting.
 
 ## Next
 
-1. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
-2. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
-3. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #10, #12 and #13 (accessibility), and #18 (`cleanup.sh` ports; not reproducible, comment and close or keep).
+1. After `chore/ci` merges (the user's steps): the deny rule `Edit(.github/**)` in `.claude/settings.json`, so Claude can't weaken CI (a PR that edits `.github/` is judged by its own copy); the trunk ruleset requiring `checks`, once the PR's run has passed; and "Require approval for all external contributors" in the repo's Actions settings (the repo is public).
+2. In `.claude/builder-checks` (the user's file): `package.json`, `package-lock.json`, `biome.jsonc`, `index.html` and `tsconfig.node.json` match no check's paths, so changing them runs nothing in CI or the hook. And `test (src/)` doesn't fire for `.claude/skills/verify-lofi-focus/`, though vitest runs `tests/verify.test.mjs`.
+3. 8c: data safety and polish (export on Android, Auto Backup check, release signing; confirm `chime.wav` survives a release build).
+4. `chore/why-comments`: move the technical reasons from the retired architecture doc into code comments (list in the adoption report: `timer.rs`, `alerts.rs`, `MainActivity.kt`, `Scene.tsx`, the YouTube player script).
+5. Open issues worth a look: #7 (CSP), #8 (dev-relaunch crash), #10, #12 and #13 (accessibility), and #18 (`cleanup.sh` ports; not reproducible, comment and close or keep).
 
 ## v0.1 to v0.4: done (YouTube spike, scaffold, timer with menu bar and notifications, tasks/progress/settings)
 
@@ -57,7 +59,7 @@ Designed 2026-12-09 (`docs/spec.md` → Android). The Mac build must stay unchan
 - `done` **chore/rustfmt**, **fix/csp-hardening:** Rust formatting and a content security policy
 - `done` **chore/file-layout:** moved to builder's file layout
 - `planned` **chore/why-comments:** technical reasons into code comments
-- `built` **chore/ci:** GitHub Actions runs `.claude/builder-checks` on each PR through the harness's runner (`.github/scripts/run-checks.sh`, copied unchanged) on `macos-latest`: only the checks whose paths the PR touches, or all of them when the PR changes `builder-checks`, the workflow or the runner (`.github/workflows/checks.yml`). Verifier: pass, 5 of 5 `[test]` criteria; no `[you]` checks. The user's steps after the merge: the `Edit(.github/**)` deny rule, the trunk ruleset requiring `checks`, and "Require approval for all external contributors" in the repo's Actions settings.
+- `done` **chore/ci:** GitHub Actions runs `.claude/builder-checks` on each PR through the harness's runner (`.github/scripts/run-checks.sh`, copied unchanged) on `macos-latest`: only the checks whose paths the PR touches, or all of them when the PR changes `builder-checks`, the workflow or the runner (`.github/workflows/checks.yml`). Verifier: pass, 5 of 5 `[test]` criteria; no `[you]` checks. The user's steps after the merge: the `Edit(.github/**)` deny rule, the trunk ruleset requiring `checks`, and "Require approval for all external contributors" in the repo's Actions settings.
 - `done` **chore/verify-lofi-focus:** the `verify-lofi-focus` project skill (`.claude/skills/verify-lofi-focus/`): launches an isolated debug copy of the Mac app with a WebDriver server (cargo feature `webdriver`, never in release or Android builds), drives it through the real page and backend, captures evidence, cleans up. Verify map for the timer, tasks, to-dos, shop and report (25 sub-features; `timer-complete` proven). Can't observe sound, notifications, the menu bar, window chrome, trusted input or Android.
 - `done` **chore/verify-shot-hidden-page:** `verify shot` finishes the page's finite animations first and warns when the page is hidden (app not frontmost), so Menu shots paint their rows (#26). Verifier: pass, 3 of 3 `[app]` criteria, `task-progress` proven on d932fcf.
 - `done` **chore/hours-test:** `src/cafe/week.test.ts` pins `hours()` (rounding, and a whole hour is the number 1 so the Menu's "hour"/"hours" label works) (#23). Verifier: pass, 3 of 3 criteria; no `[you]` checks.
