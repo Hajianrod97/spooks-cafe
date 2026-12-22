@@ -221,9 +221,11 @@ const proppedBroom = `
 
 // ---------- Mochi, the ghost cat ----------
 // Spook's cat: pale, see-through blue with a glowing outline instead of his ink line, so the two
-// never merge; a big round head with tall ears, no legs, the body trailing off into a wispy tail.
+// never merge; a big round head with tall ears, no legs, the body trailing off into a long wispy tail.
 // Drawn at Spook's scale (the page shows both at 0.75), each in its own box with the base on the
-// bottom edge and room around it for the glow, so a scene only needs a position.
+// bottom edge and room around it for the glow, so a scene only needs a position. The box is wider
+// than the cat on the side away from the tail: that holds the head at the same distance from the
+// centre however long the tail is, so the spots in mochi.ts and Spook's petting mitt still meet it.
 const M = { fill: "#E3EAFF", shade: "#C6D3FF", glow: "#7E9BF0", ear: "#F5C6DA", eye: "#3E3A6E", whisker: "#9DB3F5" };
 const catSvg = (name, w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
   <title>Mochi — ${name}</title>
@@ -234,46 +236,51 @@ const catSvg = (name, w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" vi
 const glowing = (d, fill = M.fill) => `
   <path d="${d}" fill="none" stroke="${M.glow}" stroke-width="7" opacity="0.55" filter="url(#mochi-glow)"/>
   <path d="${d}" fill="${fill}" fill-opacity="0.9" stroke="${M.glow}" stroke-width="3" stroke-linejoin="round"/>`;
+// A true circle (r 21) with the ears standing on it.
 const catHead = (cx, cy) =>
-  `M${cx - 22} ${cy + 4} C${cx - 24} ${cy - 6} ${cx - 22} ${cy - 14} ${cx - 18} ${cy - 26} L${cx - 6} ${cy - 15}
-   C${cx - 2} ${cy - 16} ${cx + 2} ${cy - 16} ${cx + 6} ${cy - 15} L${cx + 18} ${cy - 26}
-   C${cx + 22} ${cy - 14} ${cx + 24} ${cy - 6} ${cx + 22} ${cy + 4} C${cx + 22} ${cy + 14} ${cx + 12} ${cy + 20} ${cx} ${cy + 20}
-   C${cx - 12} ${cy + 20} ${cx - 22} ${cy + 14} ${cx - 22} ${cy + 4} Z`;
+  `M${cx - 19} ${cy - 9} L${cx - 18} ${cy - 27} L${cx - 7} ${cy - 20} A21 21 0 0 1 ${cx + 7} ${cy - 20}
+   L${cx + 18} ${cy - 27} L${cx + 19} ${cy - 9} A21 21 0 1 1 ${cx - 19} ${cy - 9} Z`;
 const innerEars = (cx, cy) => `
-  <path d="M${cx - 16} ${cy - 18} l-1 -4 l5 4 Z M${cx + 16} ${cy - 18} l1 -4 l-5 4 Z" fill="${M.ear}" stroke="${M.ear}" stroke-width="3" stroke-linejoin="round"/>`;
+  <path d="M${cx - 15.5} ${cy - 17} l-0.5 -5 l4.5 3.5 Z M${cx + 15.5} ${cy - 17} l0.5 -5 l-4.5 3.5 Z" fill="${M.ear}" stroke="${M.ear}" stroke-width="3" stroke-linejoin="round"/>`;
 const whiskers = (cx, cy) => `
   <g stroke="${M.whisker}" stroke-width="1.6" stroke-linecap="round">
     <path d="M${cx - 14} ${cy + 8} l-11 -2 M${cx - 14} ${cy + 11} l-10 2 M${cx + 14} ${cy + 8} l11 -2 M${cx + 14} ${cy + 11} l10 2"/>
   </g>`;
 const catMouth = (cx, cy) => `<path d="M${cx - 4} ${cy + 8} q2 3 4 0 q2 3 4 0" fill="none" stroke="${M.eye}" stroke-width="2" stroke-linecap="round"/>`;
 
-// Curled up asleep, head resting on its front, the tail trailing off to the right as a wisp.
-const catCurled = catSvg("curled up asleep", 96, 58, `
-  ${glowing("M22 52 C10 52 8 40 16 32 C26 22 48 22 62 28 C70 31 74 36 76 42 C82 40 88 36 92 30 C92 40 86 48 76 52 Z")}
-  <path d="M40 46 Q54 40 68 46" fill="none" stroke="${M.shade}" stroke-width="3" stroke-linecap="round"/>
-  ${glowing(catHead(28, 34))}${innerEars(28, 34)}
-  <g fill="none" stroke="${M.eye}" stroke-width="2.2" stroke-linecap="round">
-    <path d="M17 34 q4 3 8 0"/><path d="M31 34 q4 3 8 0"/>
-  </g>
-  ${catMouth(28, 33)}${whiskers(28, 33)}
-  <path d="M60 14 q2 -3 4 0 M67 8 q1.5 -2.4 3 0" fill="none" stroke="${M.whisker}" stroke-width="2" stroke-linecap="round"/>`);
+// Ink ovals with a highlight, like Spook's.
+const catEyes = (cx, cy) => `
+  <g id="eyes" fill="${M.eye}">
+    <ellipse cx="${cx - 8}" cy="${cy}" rx="3.4" ry="4.6"/><ellipse cx="${cx + 8}" cy="${cy}" rx="3.4" ry="4.6"/>
+    <circle cx="${cx - 6.8}" cy="${cy - 1.8}" r="1.3" fill="#fff"/><circle cx="${cx + 9.2}" cy="${cy - 1.8}" r="1.3" fill="#fff"/>
+  </g>`;
 
-// Floating up to Spook's mitt, eyes shut and purring; the body trails down into a wispy tail.
-const catPetted = catSvg("being petted", 84, 88, `
-  ${glowing("M30 50 C24 58 24 68 30 74 C24 78 14 80 6 82 C18 86 34 84 44 76 C54 72 60 64 60 54 C60 50 58 47 56 46 Z")}
-  <path d="M34 60 Q42 66 52 60" fill="none" stroke="${M.shade}" stroke-width="3" stroke-linecap="round"/>
-  ${glowing(catHead(42, 34))}${innerEars(42, 34)}
-  <g fill="none" stroke="${M.eye}" stroke-width="2.4" stroke-linecap="round">
-    <path d="M30 34 q4 -4 8 0"/><path d="M46 34 q4 -4 8 0"/>
+// Curled up asleep, head resting on its front, the tail trailing off to the right and curling up.
+const catCurled = catSvg("curled up asleep", 116, 58, `
+  ${glowing("M32 54 C20 54 18 42 26 34 C36 24 58 22 72 30 C79 34 81 41 86 42 C92 43 93 36 91 30 C89 23 91 17 98 15 C105 22 108 37 102 46 C97 53 90 55 82 54 Z")}
+  <path d="M50 48 Q64 42 78 48" fill="none" stroke="${M.shade}" stroke-width="3" stroke-linecap="round"/>
+  ${glowing(catHead(38, 33))}${innerEars(38, 33)}
+  <g fill="none" stroke="${M.eye}" stroke-width="2.2" stroke-linecap="round">
+    <path d="M27 33 q4 3 8 0"/><path d="M41 33 q4 3 8 0"/>
   </g>
-  ${catMouth(42, 34)}${whiskers(42, 34)}`);
+  ${catMouth(38, 32)}${whiskers(38, 32)}
+  <path d="M70 14 q2 -3 4 0 M77 8 q1.5 -2.4 3 0" fill="none" stroke="${M.whisker}" stroke-width="2" stroke-linecap="round"/>`);
+
+// Floating up to Spook's mitt, awake and purring; the body trails down into a long wispy tail.
+const catPetted = catSvg("being petted", 104, 88, `
+  ${glowing("M40 50 C34 58 34 68 40 73 C33 77 24 78 18 75 C12 72 11 66 5 60 C2 71 8 82 21 85 C34 88 47 84 55 77 C64 73 70 64 70 54 C70 50 68 47 66 46 Z")}
+  <path d="M44 61 Q52 67 62 61" fill="none" stroke="${M.shade}" stroke-width="3" stroke-linecap="round"/>
+  ${glowing(catHead(52, 34))}${innerEars(52, 34)}
+  ${catEyes(52, 33)}
+  ${catMouth(52, 34)}${whiskers(52, 34)}`);
 
 const heart = (x, y, s = 1) =>
   `<path d="M${x} ${y + 4 * s} c${-5 * s} ${-3 * s} ${-6 * s} ${-6 * s} ${-4 * s} ${-8 * s} c${2 * s} ${-2 * s} ${4 * s} ${-1 * s} ${4 * s} ${1 * s} c0 ${-2 * s} ${2 * s} ${-3 * s} ${4 * s} ${-1 * s} c${2 * s} ${2 * s} ${1 * s} ${5 * s} ${-4 * s} ${8 * s} Z" fill="${C.blush}" ${line(1.5)}/>`;
 
 // Reaching down to Mochi on the doorstep, at his lower left; drawn behind the body like the wave.
+// The mitt lands on the crown of its head: any lower and it covers an open eye.
 const petArm = `
-  <path id="arm-pet" d="M54 112 C42 116 30 126 22 138 C16 148 26 156 36 150 C44 140 50 132 58 128 Z"
+  <path id="arm-pet" d="M54 106 C42 108 30 116 22 128 C16 138 26 146 36 140 C44 130 50 124 58 122 Z"
         fill="${C.body}" ${line()}/>`;
 const petHearts = `<g id="hearts">${heart(14, 98, 1.2)}${heart(4, 114, 0.9)}${heart(28, 86, 0.8)}</g>`;
 
@@ -318,7 +325,7 @@ const poses = {
     // No headphones out here: sweeping the step is focus enough.
     focus: { parts: [body, eyes.focused, blush, mouth.small], held: [broom], transform: "rotate(-3 100 150)" },
     // Petting Mochi, who sits on the doorstep at his lower left.
-    break: { parts: [petArm, body, eyes.happy, blush, mouth.smile, hand("hand-pet", 24, 146, -30), petHearts], transform: "rotate(-5 100 190)" },
+    break: { parts: [petArm, body, eyes.happy, blush, mouth.smile, hand("hand-pet", 24, 135, -30), petHearts], transform: "rotate(-5 100 190)" },
     sleep: {
       parts: [body, eyes.asleep, blush, mouth.o, hand("hand-left", 56, 150, 20), zzz],
       transform: "rotate(-12 100 190)",
