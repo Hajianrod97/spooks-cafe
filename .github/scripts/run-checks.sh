@@ -15,9 +15,9 @@
 #                                  space-separated with a space at each end (" lint test "), so a
 #                                  workflow step can test contains(..., ' test ') before its setup
 #
-# Reads the file the way bin/builder does: blank lines and # comments are skipped, on-edit lines
-# aren't checks, a check's paths are prefixes ("src/" matches src/a.ts). Fails loudly, never
-# silently passes: on a line it can't read, a missing file, a file with no checks, or a base
+# Reads the file the way bin/builder does: blank lines and # comments are skipped; on-edit, slow and
+# full-path lines aren't checks (a check marked slow runs here like any other); a check's paths are
+# prefixes ("src/" matches src/a.ts). Fails loudly, never silently passes: on a line it can't read, a missing file, a file with no checks, or a base
 # it can't diff against. A failing check doesn't stop the others; the exit code is 1 if any failed.
 # Written for bash 3.2 (macOS runners).
 
@@ -52,7 +52,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   if ! [[ "$line" =~ $CHECK_LINE ]]; then bad="$bad
   $line"; continue; fi
   name="${BASH_REMATCH[1]}"; scope="${BASH_REMATCH[3]}"
-  [ "$name" != on-edit ] || continue
+  case "$name" in on-edit|slow|full-path) continue ;; esac
   total=$((total + 1))
   case " $names " in *" $name "*) bad="$bad
   $line   (a second check named $name)"; continue ;; esac

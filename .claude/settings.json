@@ -19,7 +19,7 @@
       "Read(~/Library/Application Support/Lofi Focus/lofi-focus.db)",
       "Edit(.claude/builder-checks)",
       "Bash(*builder approve*)",
-      "Bash(*builder start --offline*)",
+      "Bash(*builder start *--offline*)",
       "Bash(*--with-open-checks*)",
       "Bash(*BUILDER_AUTONOMY=*)",
       "Bash(*--no-verify*)",
@@ -37,6 +37,8 @@
       "Bash(builder merge --check)"
     ],
     "ask": [
+      "Bash(*builder abort*)",
+      "Bash(*builder merge*)",
       "Edit(biome.jsonc)",
       "Edit(tsconfig.json)",
       "Edit(tsconfig.node.json)",

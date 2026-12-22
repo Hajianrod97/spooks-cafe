@@ -21,3 +21,6 @@ rust-format (src-tauri/): cargo fmt --manifest-path src-tauri/Cargo.toml --check
 
 on-edit (.ts, .tsx, .css): npx biome format --write {file}
 on-edit (.rs): rustfmt --edition 2021 {file}
+
+# These wait for the push instead of running at every commit.
+slow: test, rust-lint, rust-test
