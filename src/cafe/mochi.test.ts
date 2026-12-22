@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mochiArt } from "./mochi";
 import { SCENES } from "./scenes";
 import { COUNTER_POSES } from "./Spook";
+import curledSvg from "../assets/spook/mochi-curled.svg?raw";
+import pettedSvg from "../assets/spook/mochi-petted.svg?raw";
 
 describe("mochiArt", () => {
   const asleep = mochiArt("counter", "idle");
@@ -20,5 +22,13 @@ describe("mochiArt", () => {
         expect(mochiArt(name, pose), `${name} / ${pose}`).toBe(expected);
       }
     }
+  });
+
+  // The sizes are typed here and drawn by design/spook/build.mjs; a mismatch squashes the cat.
+  it.each([
+    ["curled", asleep, curledSvg],
+    ["petted", petted, pettedSvg],
+  ])("sizes the %s drawing as it was drawn", (_, art, svg) => {
+    expect(svg).toContain(`viewBox="0 0 ${art.width} ${art.height}"`);
   });
 });
